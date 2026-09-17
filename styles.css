@@ -281,7 +281,7 @@ a { color: inherit; text-decoration: none; }
 .color-btn.active { border-color: var(--color-text); transform: scale(1.2); box-shadow: var(--shadow-sm); }
 .color-btn[data-color="Todos"] { background: conic-gradient(#f9d423,#ff8fab,#6bcb77,#4d9de0,#9b6dff,#f9d423); }
 
-.page-content { flex: 1; padding: var(--space-6); }
+.page-content { flex: 1; padding: var(--space-6); padding-bottom: 7rem; }
 .page-section { display: none; }
 .page-section.active { display: block; }
 
@@ -1146,8 +1146,9 @@ a { color: inherit; text-decoration: none; }
 .project-card-footer { padding: var(--space-3) var(--space-4); background: var(--color-surface-alt); border-top: 1px solid var(--color-border); display: flex; gap: var(--space-2); flex-wrap: nowrap; align-items: stretch; }
 .project-card-footer button { white-space: nowrap; }
 .project-title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-md); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.project-card-title-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.project-card-title-row { display: flex; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-2); flex-wrap: wrap; }
 .project-status-control { flex: 0 0 auto; }
+.project-card-title-row .project-title { flex: 1 1 100%; }
 .project-status-select {
   min-width: 132px;
   padding: 6px 28px 6px 10px;
@@ -1318,6 +1319,37 @@ a { color: inherit; text-decoration: none; }
 .client-stat { font-size: var(--fs-xs); }
 .client-stat-label { color: var(--color-text-muted); }
 .client-stat-value { font-weight: 700; color: var(--color-text); }
+
+/* 13b. MÓDULO: CRONÓMETROS */
+.timer-page-hint { margin: calc(var(--space-5) * -1) 0 var(--space-5); }
+.timer-grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.timer-card {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+.timer-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.timer-card.is-running { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft), var(--shadow-md); }
+.timer-card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.timer-title-wrap { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.timer-status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border); flex-shrink: 0; }
+.timer-card.is-running .timer-status-dot { background: var(--color-success); box-shadow: 0 0 0 4px var(--color-success-soft); }
+.timer-name { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer-status { color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.timer-display { color: var(--color-accent); font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; letter-spacing: .04em; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.timer-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.timer-actions .timer-toggle, .timer-actions .timer-stop { flex: 1 1 110px; padding: var(--space-2) var(--space-3); font-size: var(--fs-xs); }
+.timer-actions .btn-icon, .timer-actions .btn-danger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
 /* 14. MÓDULO: COTIZACIONES */
 .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
@@ -1585,7 +1617,7 @@ a { color: inherit; text-decoration: none; }
   
   #sidebar-toggle { display: inline-flex; }
   .form-row { grid-template-columns: 1fr; }
-  .page-content { padding: var(--space-4); }
+  .page-content { padding: var(--space-4); padding-bottom: 6rem; }
   .fab { bottom: var(--space-4); right: var(--space-4); }
 }
 /* ═══ MÓDULO: TARJETAS FIJADAS (PIN) ═══════════════════════
@@ -2065,4 +2097,25 @@ details[open] > summary { margin-bottom: var(--space-2); }
 .create-pattern-file-row .btn-secondary {
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
+}
+
+/* Contraste del resumen de cotización sobre su fondo lavanda en modo oscuro. */
+body.dark .quote-result-box {
+  color: #44138e;
+}
+body.dark .quote-result-box .quote-result-title {
+  color: #3f0091;
+}
+body.dark .quote-result-box .quote-result-price,
+body.dark .quote-result-box .quote-line {
+  color: #2d2040;
+}
+body.dark .quote-result-box .quote-line.total {
+  color: #241536;
+}
+body.dark .quote-result-box .quote-line .price-gain {
+  color: #11633d;
+}
+body.dark .quote-result-box .quote-line .price-gain.negative {
+  color: #a82d43;
 }

@@ -61,6 +61,7 @@ const SK = {
   materials: 'mafurafu_materials',
   uploads:   'mafurafu_uploads',
   clients:   'mafurafu_clients',
+  timers:    'mafurafu_timers',
   colors:    'mafurafu_customColors',
   settings:  'mafurafu_settings',
   visited:   'mafurafu_visited',
@@ -77,6 +78,7 @@ let state = {
   materials:    [],  // otros insumos: ojitos, relleno, telas, etc.
   uploadedPatterns: [], // archivos de patrones subidos (cualquier formato)
   clients:      [],
+  timers:       [],
   customColors: [],
   settings: {
     hourRate:     200,
@@ -221,6 +223,7 @@ function loadAll() {
   state.materials    = load(SK.materials, []);
   state.uploadedPatterns = load(SK.uploads, []);
   state.clients      = load(SK.clients,  MOCK_CLIENTS);
+  state.timers       = load(SK.timers,   []);
   const s            = load(SK.settings, {});
   state.settings     = { ...state.settings, ...s };
 
@@ -241,6 +244,7 @@ function saveYarns()     { save(SK.yarns,    state.yarns); }
 function saveMaterials() { save(SK.materials, state.materials); }
 function saveUploads()   { save(SK.uploads,   state.uploadedPatterns); }
 function saveClients()   { save(SK.clients,  state.clients); }
+function saveTimers()    { save(SK.timers,   state.timers); }
 function saveColors()    { save(SK.colors,   state.customColors); }
 function saveSettings()  { save(SK.settings, state.settings); }
 
@@ -479,7 +483,7 @@ function navigateTo(page) {
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.id===`page-${page}`));
 
-  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',personalizar:'Personalizar'};
+  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',cronometros:'Cronómetros',personalizar:'Personalizar'};
   const el=document.getElementById('header-page-title');
   if(el) el.textContent=titles[page]||page;
 
@@ -488,7 +492,7 @@ function navigateTo(page) {
 
   // Actualizar búsqueda placeholder
   const si=document.getElementById('search-input');
-  if(si) si.placeholder={tutoriales:'Buscar tutoriales…',proyectos:'Buscar proyectos…',cotizaciones:'Buscar cotizaciones…',estambres:'Buscar estambres…',materiales:'Buscar materiales…','patrones-subidos':'Buscar archivos…',clientes:'Buscar clientes…',personalizar:''}[page]||'Buscar…';
+  if(si) si.placeholder={tutoriales:'Buscar tutoriales…',proyectos:'Buscar proyectos…',cotizaciones:'Buscar cotizaciones…',estambres:'Buscar estambres…',materiales:'Buscar materiales…','patrones-subidos':'Buscar archivos…',clientes:'Buscar clientes…',cronometros:'Buscar cronómetros…',personalizar:''}[page]||'Buscar…';
 
   renderCurrentPage();
 }
@@ -503,6 +507,7 @@ function renderCurrentPage() {
   if(p==='patrones-subidos'){ renderUploadedFiles(); }
   if(p==='crear-patrones'){ renderPatternColorSwatches('cp-colors','cp-editor'); }
   if(p==='clientes')    { renderClients(); }
+  if(p==='cronometros') { renderTimers(); }
   if(p==='personalizar'){ renderCustomizePanel(); }
 }
 
@@ -1463,6 +1468,101 @@ function renderClients() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   MÓDULO: CRONÓMETROS
+═══════════════════════════════════════════════════════════ */
+let timerRenderId=null;
+
+function timerSeconds(timer) {
+  return timer.running && timer.startedAt
+    ? timer.elapsedSeconds+Math.max(0,Math.floor((Date.now()-timer.startedAt)/1000))
+    : timer.elapsedSeconds;
+}
+
+function formatTimerTime(seconds) {
+  const total=Math.max(0,Math.floor(seconds||0));
+  const hours=Math.floor(total/3600).toString().padStart(2,'0');
+  const minutes=Math.floor((total%3600)/60).toString().padStart(2,'0');
+  const remaining=(total%60).toString().padStart(2,'0');
+  return `${hours}:${minutes}:${remaining}`;
+}
+
+function renderTimers() {
+  const grid=document.getElementById('timers-grid');
+  const countEl=document.getElementById('timers-count');
+  if(!grid)return;
+  const q=state.ui.searchQuery.toLowerCase().trim();
+  const list=state.timers.filter(t=>!q||t.name.toLowerCase().includes(q));
+  if(countEl)countEl.textContent=`${list.length} cronómetro${list.length!==1?'s':''}`;
+  if(!list.length) {
+    grid.innerHTML='<div class="catalog-empty"><span class="catalog-empty-icon">⏱️</span><h3>Sin cronómetros</h3><p>Agrega uno para medir el tiempo de cada proyecto o tarea.</p></div>';
+    return;
+  }
+  grid.innerHTML=list.map(timer=>`<article class="timer-card${timer.running?' is-running':''}" data-timer-id="${timer.id}">
+    <div class="timer-card-header">
+      <div class="timer-title-wrap"><span class="timer-status-dot"></span><h3 class="timer-name" title="${escHtml(timer.name)}">${escHtml(timer.name)}</h3></div>
+      <span class="timer-status">${timer.running?'En marcha':'En pausa'}</span>
+    </div>
+    <div class="timer-display">${formatTimerTime(timerSeconds(timer))}</div>
+    <div class="timer-actions">
+      <button type="button" class="btn-primary timer-toggle" data-id="${timer.id}">${timer.running?'⏸ Pausar':'▶ Iniciar'}</button>
+      <button type="button" class="btn-secondary timer-stop" data-id="${timer.id}">⏹ Parar</button>
+      <button type="button" class="btn-icon timer-edit" data-id="${timer.id}" title="Cambiar nombre" aria-label="Cambiar nombre">✏️</button>
+      <button type="button" class="btn-danger timer-delete" data-id="${timer.id}" title="Eliminar cronómetro" aria-label="Eliminar cronómetro">🗑</button>
+    </div>
+  </article>`).join('');
+  grid.querySelectorAll('.timer-toggle').forEach(btn=>btn.addEventListener('click',()=>toggleTimer(btn.dataset.id)));
+  grid.querySelectorAll('.timer-stop').forEach(btn=>btn.addEventListener('click',()=>stopTimer(btn.dataset.id)));
+  grid.querySelectorAll('.timer-edit').forEach(btn=>btn.addEventListener('click',()=>renameTimer(btn.dataset.id)));
+  grid.querySelectorAll('.timer-delete').forEach(btn=>btn.addEventListener('click',()=>deleteTimer(btn.dataset.id)));
+}
+
+function toggleTimer(id) {
+  const timer=state.timers.find(x=>x.id===id);
+  if(!timer)return;
+  if(timer.running) {
+    timer.elapsedSeconds=timerSeconds(timer); timer.running=false; timer.startedAt=null;
+  } else {
+    timer.running=true; timer.startedAt=Date.now();
+  }
+  saveTimers(); renderTimers();
+}
+
+function stopTimer(id) {
+  const timer=state.timers.find(x=>x.id===id);
+  if(!timer)return;
+  timer.elapsedSeconds=0; timer.running=false; timer.startedAt=null;
+  saveTimers(); renderTimers();
+}
+
+function renameTimer(id) {
+  const timer=state.timers.find(x=>x.id===id);
+  if(!timer)return;
+  const name=prompt('Nuevo nombre del cronómetro:',timer.name)?.trim();
+  if(!name||name===timer.name)return;
+  timer.name=name; saveTimers(); renderTimers();
+}
+
+function deleteTimer(id) {
+  const timer=state.timers.find(x=>x.id===id);
+  if(!timer||!confirm(`¿Eliminar el cronómetro "${timer.name}"?`))return;
+  state.timers=state.timers.filter(x=>x.id!==id); saveTimers(); renderTimers();
+}
+
+function addTimer() {
+  const name=prompt('Nombre del cronómetro:','Nuevo cronómetro')?.trim();
+  if(!name)return;
+  state.timers.unshift({id:uid('timer'),name,elapsedSeconds:0,running:false,startedAt:null});
+  saveTimers(); renderTimers(); showToast('✅ Cronómetro agregado','success');
+}
+
+function initTimersTicker() {
+  if(timerRenderId)clearInterval(timerRenderId);
+  timerRenderId=setInterval(()=>{
+    if(state.ui.currentPage==='cronometros'&&state.timers.some(timer=>timer.running))renderTimers();
+  },1000);
+}
+
+/* ═══════════════════════════════════════════════════════════
    MÓDULO: REPRODUCTOR FLOTANTE ARRASTRABLE
 ═══════════════════════════════════════════════════════════ */
 function initFloatPlayer() {
@@ -1559,7 +1659,7 @@ function openEditLink(id) {
    MÓDULO: EXPORTAR / IMPORTAR
 ═══════════════════════════════════════════════════════════ */
 function exportAll() {
-  const data={version:2,exportedAt:new Date().toISOString(),patterns:state.patterns,projects:state.projects,quotes:state.quotes,yarns:state.yarns,materials:state.materials,uploadedPatterns:state.uploadedPatterns,clients:state.clients,customColors:state.customColors,customTags,settings:state.settings};
+  const data={version:2,exportedAt:new Date().toISOString(),patterns:state.patterns,projects:state.projects,quotes:state.quotes,yarns:state.yarns,materials:state.materials,uploadedPatterns:state.uploadedPatterns,clients:state.clients,timers:state.timers,customColors:state.customColors,customTags,settings:state.settings};
   downloadBackup(data,'MAFURAFU-backup');
   closeBackupMenu(); showToast('📦 Backup completo exportado','success');
 }
@@ -1596,6 +1696,7 @@ function importFile(file) {
         if(d.quotes)   state.quotes=addNew(d.quotes,state.quotes);
         if(d.yarns)    state.yarns=addNew(d.yarns,state.yarns);
         if(d.clients)  state.clients=addNew(d.clients,state.clients);
+        if(d.timers)   state.timers=addNew(d.timers,state.timers);
         if(d.materials) state.materials=addNew(d.materials,state.materials);
         if(d.uploadedPatterns) state.uploadedPatterns=addNew(d.uploadedPatterns,state.uploadedPatterns);
         if(d.customColors) state.customColors=addNew(d.customColors,state.customColors);
@@ -1606,13 +1707,14 @@ function importFile(file) {
         if(d.quotes)   state.quotes=d.quotes;
         if(d.yarns)    state.yarns=d.yarns;
         if(d.clients)  state.clients=d.clients;
+        if(d.timers)   state.timers=d.timers;
         if(d.materials) state.materials=d.materials;
         if(d.uploadedPatterns) state.uploadedPatterns=d.uploadedPatterns;
         if(d.customColors) state.customColors=d.customColors;
         if(Array.isArray(d.customTags)) customTags=d.customTags;
         if(d.settings) state.settings={...state.settings,...d.settings};
       }
-      savePatterns();saveProjects();saveQuotes();saveYarns();saveMaterials();saveUploads();saveClients();saveColors();saveSettings();
+      savePatterns();saveProjects();saveQuotes();saveYarns();saveMaterials();saveUploads();saveClients();saveTimers();saveColors();saveSettings();
       localStorage.setItem('mafurafu_custom_tags',JSON.stringify(customTags));
       renderSharedCategories();
       renderCurrentPage(); showToast('✅ Datos importados','success');
@@ -1725,6 +1827,10 @@ function initEvents() {
 
   // FAB contextual
   document.getElementById('fab-btn')?.addEventListener('click',()=>{
+    if(state.ui.currentPage==='cronometros') {
+      addTimer();
+      return;
+    }
     if(state.ui.currentPage==='patrones-subidos') {
       document.getElementById('pattern-file-input')?.click();
       return;
@@ -2493,6 +2599,7 @@ function init() {
   initFloatPlayer();
   initSidebarMobile();
   initWorkTimer();
+  initTimersTicker();
   navigateTo('tutoriales');
 
   // Botón hamburguesa visible en móvil

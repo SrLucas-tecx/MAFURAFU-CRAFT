@@ -62,6 +62,10 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         Clientes
       </button>
+      <button class="nav-item" data-page="cronometros">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></svg>
+        Cronómetros
+      </button>
       <div class="nav-group-label" style="margin-top:var(--space-3)">Ajustes</div>
       <button class="nav-item" data-page="personalizar">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.19 14.69l-3.11-3.11a5 5 0 0 0-7.07-7.07L7 6.41a10 10 0 0 1 12.07-1.48z"/></svg>
@@ -427,6 +431,16 @@
           <span class="section-count" id="clients-count"></span>
         </div>
         <div class="cards-grid" style="grid-template-columns:1fr" id="clients-grid"></div>
+      </section>
+
+      <!-- ═══ PÁGINA: CRONÓMETROS ═══ -->
+      <section class="page-section" id="page-cronometros">
+        <div class="section-header">
+          <h2 class="section-title">⏱️ Mis cronómetros</h2>
+          <span class="section-count" id="timers-count"></span>
+        </div>
+        <p class="form-hint timer-page-hint">Crea un cronómetro para cada proyecto, tarea o sesión de tejido. El tiempo se conserva aunque cambies de página.</p>
+        <div class="timer-grid" id="timers-grid"></div>
       </section>
 
       <!-- ═══ PÁGINA: PERSONALIZAR ═══ -->
