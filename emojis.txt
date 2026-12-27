@@ -1,0 +1,21 @@
+EMOJIS VISIBLES EN LA INTERFAZ
+
+Artesanía y materiales
+  🧶    🧵    🪡    🎨    🖼️    🏷️    📦    📂    📤    📄    📋    📝    ✍️    ✏️
+
+Navegación y reproductor
+  ▶️    🎵    🎶    🔗    ⏱️    📷    📸
+
+Negocio y administración
+  💲    💰    👤    👥    💾    ✅    ⚠️
+
+Estados y acciones
+  ✨    ⭐    ❤️    🔥    ⚡    ⏳    🔧    🎯    ⚫    🔴    🟠    🟡    🟢    ☁️    🌙    🔘
+
+Celebración y decoración
+  🎉    🎁    🎀    🎄    🎃    🐰    🧸    💖    🌸    🍀    💫    🌈    👾    👽    🦋    🛍️    🎬
+
+Otros
+  👀
+
+Total único: 62
