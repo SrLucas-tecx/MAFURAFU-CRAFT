@@ -3,7 +3,7 @@
 MAFURAFU Crafts & Hub — Descargador de Videos
 =============================================
 Requiere: pip install yt-dlp
-Uso: python downloader.py
+Uso: python python\downloader.py
 Servidor local: http://localhost:5050
 
 Soporta: YouTube, TikTok, Instagram, Facebook, Twitter/X,

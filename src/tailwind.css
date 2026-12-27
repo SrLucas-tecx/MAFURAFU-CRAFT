@@ -1,0 +1,11 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --font-nunito: "Nunito", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --color-craft-accent: #9b6dff;
+  --color-craft-accent-dark: #7c4de0;
+  --color-craft-bg: #f5f0fb;
+  --color-craft-text: #2d2040;
+}

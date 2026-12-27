@@ -13,10 +13,10 @@ call .venv\Scripts\activate
 
 echo [3/3] Instalando librerias de Python...
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r python\requirements.txt
 
 echo.
 echo ==============================================
-echo ¡Instalacion completada! Ya puedes ejecutar downloader.py
+echo ¡Instalacion completada! Ya puedes ejecutar python\downloader.py
 echo ==============================================
 pause

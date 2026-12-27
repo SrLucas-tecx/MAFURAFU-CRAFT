@@ -1,0 +1,18 @@
+{
+  "name": "mafurafu-crafts-hub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "tailwind:build": "tailwindcss -i ./src/tailwind.css -o ./css/10-tailwind.css --minify",
+    "tailwind:watch": "tailwindcss -i ./src/tailwind.css -o ./css/10-tailwind.css --watch",
+    "build": "npm run tailwind:build"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "tailwindcss": "^4.1.18"
+  },
+  "dependencies": {
+    "@jridgewell/remapping": "^2.3.5",
+    "@jridgewell/sourcemap-codec": "^1.6.0"
+  }
+}

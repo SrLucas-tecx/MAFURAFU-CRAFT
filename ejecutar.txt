@@ -1,5 +1,4 @@
-venv\Scripts\activate priemro activamso el entrono virtual
+venv\Scripts\activate primero activamos el entorno virtual
 abrimos un aterinal nueva u despues se ejecuta el siguiente comando 
 
-
-pip install -r requirements.txt
+pip install -r python\requirements.txt
