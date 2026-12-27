@@ -1,0 +1,442 @@
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: SELECCIÓN MÚLTIPLE DE COLORES
+   (Primarios / Secundarios) — tutoriales y proyectos
+═══════════════════════════════════════════════════════════ */
+.color-type-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.color-type-tab {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-family: var(--font-display);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.color-type-tab .tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: rgba(0,0,0,.12);
+  font-size: 10px;
+}
+.color-type-tab.active.type-primario { background: var(--color-accent); color: #fff; border-color: var(--color-accent-dark); }
+.color-type-tab.active.type-secundario { background: #ff9a3c; color: #fff; border-color: #d67d28; }
+.color-type-tab.active .tab-count { background: rgba(255,255,255,.28); }
+
+.color-chip.type-marked-primario { box-shadow: 0 0 0 2px var(--color-accent); }
+.color-chip.type-marked-secundario { box-shadow: 0 0 0 2px #ff9a3c; }
+.color-chip .chip-type-badge {
+  font-size: 9px;
+  font-weight: 900;
+  border-radius: 50%;
+  width: 14px; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-left: 2px;
+  flex-shrink: 0;
+  color: #fff;
+}
+.color-chip .chip-type-badge.p { background: var(--color-accent); }
+.color-chip .chip-type-badge.s { background: #ff9a3c; }
+
+.selected-colors-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.selected-colors-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.selected-colors-group-label {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-family: var(--font-display);
+  color: var(--color-text-muted);
+  min-width: 72px;
+}
+.selected-color-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--color-surface-alt);
+  border: 1.5px solid var(--color-border);
+}
+.selected-color-tag .chip-dot { width: 13px; height: 13px; }
+.selected-color-tag.is-primario { border-color: var(--color-accent); }
+.selected-color-tag.is-secundario { border-color: #ff9a3c; }
+.selected-color-tag .stag-remove {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: rgba(0,0,0,.18); color: #fff; font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; font-weight: 900; padding: 0; line-height: 1;
+}
+.selected-color-tag .stag-remove:hover { background: var(--color-danger); }
+.color-empty-hint { font-size: var(--fs-xs); color: var(--color-text-muted); font-style: italic; }
+
+/* Tarjetas: badges de colores múltiples */
+.card-colors-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.card-color-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(0,0,0,.15);
+  flex-shrink: 0;
+}
+.card-color-dot.is-secundario { border-style: dashed; }
+.project-color-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--fs-xs);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-full);
+  padding: 3px 10px 3px 6px;
+}
+.project-color-chip em { font-style: normal; color: var(--color-text-muted); }
+
+/* Edición inline dentro de la tarjeta de proyecto */
+
+/* Toggle Primario/Secundario dentro de un slot de color de proyecto */
+.slot-type-toggle { display: flex; gap: 4px; flex-shrink: 0; }
+.slot-type-btn {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+.slot-type-btn.active[data-type="primario"] { background: var(--color-accent); color: #fff; border-color: var(--color-accent-dark); }
+.slot-type-btn.active[data-type="secundario"] { background: #ff9a3c; color: #fff; border-color: #d67d28; }
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: GESTIÓN GLOBAL DE COLORES (página Personalizar)
+═══════════════════════════════════════════════════════════ */
+.color-manage-add-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.color-manage-add-row input[type="color"] {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--color-border);
+  padding: 2px;
+  cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  flex-shrink: 0;
+}
+.color-manage-add-row .form-input { flex: 1; min-width: 140px; }
+.color-manage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--space-2);
+}
+.color-manage-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.color-manage-item .cm-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.12); flex-shrink: 0; }
+.color-manage-item .cm-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.color-manage-item .cm-remove {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(0,0,0,.15); color: #fff; font-size: 9px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; font-weight: 900; padding: 0; flex-shrink: 0;
+}
+.color-manage-item .cm-remove:hover { background: var(--color-danger); }
+.color-manage-item.is-default .cm-remove { visibility: hidden; }
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: PATRÓN ESCRITO (guardar como PDF / TXT)
+═══════════════════════════════════════════════════════════ */
+.written-pattern-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  flex-wrap: wrap;
+}
+.btn-export-txt, .btn-export-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-family: var(--font-display);
+  cursor: pointer;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-alt);
+  transition: background var(--transition);
+}
+.btn-export-txt:hover, .btn-export-pdf:hover { background: var(--color-accent); color: #fff; border-color: var(--color-accent-dark); }
+.card-pattern-btn {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1.5px dashed var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+  cursor: pointer;
+}
+.card-pattern-btn:hover { background: var(--color-accent); color: #fff; }
+
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: PATRONES SUBIDOS (archivos en cualquier formato)
+═══════════════════════════════════════════════════════════ */
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  border: 2.5px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: background var(--transition), border-color var(--transition);
+  margin-bottom: var(--space-4);
+}
+.upload-dropzone:hover { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-text); }
+.upload-dropzone strong { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--color-text); }
+
+.uploaded-files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+.uploaded-file-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+}
+.uploaded-file-card .uf-icon { font-size: 1.6rem; }
+.uploaded-file-card .uf-name {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uploaded-file-card .uf-meta { font-size: 10px; color: var(--color-text-muted); }
+.uploaded-file-card .uf-actions { display: flex; gap: 6px; margin-top: 4px; }
+.uploaded-file-card .uf-actions a, .uploaded-file-card .uf-actions button {
+  flex: 1;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 700;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-alt);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.uploaded-file-card .uf-actions .uf-del:hover { background: var(--color-danger); color: #fff; border-color: var(--color-danger); }
+.uploaded-file-card .uf-actions .uf-view:hover { background: var(--color-accent); color: #fff; border-color: var(--color-accent-dark); }
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: EDITOR DE PATRÓN CON COLOR (contenteditable)
+═════════════════════════════════════════════ */
+.pattern-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-alt);
+}
+.pt-btn {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-display);
+}
+.pt-btn:hover { background: var(--color-accent); color: #fff; }
+.pt-sep { width: 1px; height: 20px; background: var(--color-border); margin: 0 2px; }
+.pt-label { font-size: 10px; font-weight: 700; color: var(--color-text-muted); }
+.pt-color {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,.15);
+  cursor: pointer;
+  padding: 0;
+}
+.pt-color:hover { transform: scale(1.15); }
+.pt-color-custom {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  padding: 0;
+  cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+}
+.pattern-editor {
+  min-height: 120px;
+  max-height: 340px;
+  overflow-y: auto;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-top: none;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.pattern-editor:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-accent); }
+.pattern-editor:empty:before {
+  content: attr(data-placeholder);
+  color: var(--color-text-muted);
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO NUEVO: MATERIALES (inventario genérico, no solo estambre)
+═══════════════════════════════════════════════════════════ */
+.material-card-icon {
+  font-size: 1.4rem;
+}
+/* ═══════════════════════════════════════════════════════════
+   ARREGLO: opciones de tipografía (se veían sin estilo /
+   blancas y encimadas en modo oscuro)
+═══════════════════════════════════════════════════════════ */
+.font-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.font-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.font-option:hover { border-color: var(--color-accent); }
+.font-option.selected {
+  background: var(--color-accent);
+  border-color: var(--color-accent-dark);
+  color: #fff;
+}
+.font-option span:first-child { font-size: 1.1rem; line-height: 1; }
+
+/* Colores dinámicos del editor de patrones */
+.pt-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pt-colors .pt-color {
+  flex: 0 0 auto;
+}
+/* ═══════════════════════════════════════════════════════════
+   MEJORA: colores del patrón escrito tomados de los ya
+   registrados en la app (no solo 5 colores fijos)
+═══════════════════════════════════════════════════════════ */
+.pt-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 260px;
+}
+.pt-color-dyn {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,.15);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.pt-color-dyn:hover { transform: scale(1.15); box-shadow: 0 0 0 2px var(--color-accent); }
+
+.create-pattern-panel {
+  max-width: 900px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+.create-pattern-label { margin-top: var(--space-5); }
+.create-pattern-editor { min-height: 360px; }
+.create-pattern-file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+.create-pattern-file-row .btn-secondary {
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+/* Contraste del resumen de cotización sobre su fondo lavanda en modo oscuro. */
+body.dark .quote-result-box {
+  color: #44138e;
+}
+body.dark .quote-result-box .quote-result-title {
+  color: #3f0091;
+}
+body.dark .quote-result-box .quote-result-price,
+body.dark .quote-result-box .quote-line {
+  color: #3a255a;
+}
+body.dark .quote-result-box .quote-line.total {
+  color: #241536;
+}
+body.dark .quote-result-box .quote-line .price-gain {
+  color: #11633d;
+}
+body.dark .quote-result-box .quote-line .price-gain.negative {
+  color: #a82d43;
+}

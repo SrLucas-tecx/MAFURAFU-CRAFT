@@ -1,0 +1,102 @@
+/* ============================================================
+   MAFURAFU CRAFTS & HUB — styles.css
+   ============================================================ */
+
+/* 1. VARIABLES GLOBALES */
+:root {
+  --color-bg:          #f5f0fb;
+  --color-surface:     #ffffff;
+  --color-surface-alt: #ede8f7;
+  --color-accent:      #9b6dff;
+  --color-accent-dark: #7c4de0;
+  --color-accent-soft: #e9dfff;
+  --color-text:        #2d2040;
+  --color-text-muted:  #7a6e92;
+  --color-border:      #ddd6f0;
+  --color-danger:      #e05c6e;
+  --color-danger-soft: #fce8eb;
+  --color-success:     #1a7a4a;
+  --color-success-soft:#d4edda;
+  --color-warning:     #e8a020;
+  --color-warning-soft:#fff3cd;
+
+  /* Colores de estambre */
+  --yarn-Amarillo: #f9d423;
+  --yarn-Rosa:     #ff8fab;
+  --yarn-Verde:    #6bcb77;
+  --yarn-Azul:     #4d9de0;
+  --yarn-Morado:   #9b6dff;
+  --yarn-Blanco:   #e8e8e8;
+  --yarn-Naranja:  #ff9a3c;
+  --yarn-Rojo:     #e05c6e;
+  --yarn-Negro:    #3d3d3d;
+  --yarn-Café:     #a0522d;
+
+  /* Tipografía */
+  --font-display: 'Nunito', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --fs-xs:   0.70rem;
+  --fs-sm:   0.82rem;
+  --fs-base: 0.95rem;
+  --fs-md:   1.05rem;
+  --fs-lg:   1.25rem;
+  --fs-xl:   1.6rem;
+  --fs-2xl:  2.1rem;
+
+  /* Espaciado */
+  --space-1: .25rem; --space-2: .5rem;
+  --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.25rem;--space-6: 1.5rem;
+  --space-8: 2rem;   --space-10:2.5rem; --space-12:3rem;
+
+  /* Bordes y sombras */
+  --radius-sm:   6px;
+  --radius-md:  12px; --radius-lg:  18px;
+  --radius-xl:   24px; --radius-full:9999px;
+  --shadow-sm:  0 2px 8px rgba(90,50,140,.07);
+  --shadow-md:  0 4px 20px rgba(90,50,140,.11);
+  --shadow-lg:  0 8px 32px rgba(90,50,140,.15);
+
+  --transition: .2s ease;
+
+  /* Modo oscuro */
+  --dark-bg:      #1a1425;
+  --dark-surface: #241b35;
+  --dark-surface-alt:#2e2344;
+  --dark-border:  #3d2f58;
+  --dark-text:    #ece8f5;
+  --dark-muted:   #a093c0;
+}
+
+/* 2. MODO OSCURO */
+body.dark {
+  --color-bg:          var(--dark-bg);
+  --color-surface:     var(--dark-surface);
+  --color-surface-alt: var(--dark-surface-alt);
+  --color-border:      var(--dark-border);
+  --color-text:        var(--dark-text);
+  --color-text-muted:  var(--dark-muted);
+}
+body.dark .header { background: rgba(26,20,37,.92); }
+body.dark .modal-box,
+body.dark .backup-menu,
+body.dark .custom-color-panel,
+body.dark .panel-overlay .panel-box { background: var(--dark-surface); }
+
+/* 3. RESET Y BASE */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239b6dff' fill-opacity='0.04'%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='40' cy='0' r='3'/%3E%3Ccircle cx='0' cy='40' r='3'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3C/g%3E%3C/SVG%3E");
+  min-height: 100vh;
+  line-height: 1.6;
+  transition: background-color var(--transition), color var(--transition);
+}
+img { display: block; max-width: 100%; }
+button { cursor: pointer; font-family: var(--font-display); border: none; }
+input, select, textarea { font-family: var(--font-body); }
+a { color: inherit; text-decoration: none; }
