@@ -6,7 +6,7 @@
 function applyDarkMode() {
   document.body.classList.toggle('dark', state.settings.darkMode);
   const btn=document.getElementById('dark-mode-btn');
-  if(btn)btn.textContent=state.settings.darkMode?'☀️ Modo claro':'🌙 Modo oscuro';
+  if(btn)btn.textContent=state.settings.darkMode?'☀️':'🌙';
 }
 function toggleDarkMode() {
   state.settings.darkMode=!state.settings.darkMode;
@@ -23,6 +23,8 @@ function applySettings() {
   document.documentElement.style.setProperty('--font-body', s.fontBody);
   document.documentElement.style.setProperty('--color-bg', s.colorBg);
   document.documentElement.style.setProperty('--color-accent', s.colorAccent);
+  // Texto claro u oscuro sobre el color de acento
+  document.documentElement.style.setProperty('--color-on-accent', isLight(s.colorAccent)?'#1c1530':'#ffffff');
   // Calcular accent-dark (10% más oscuro)
   document.documentElement.style.setProperty('--color-accent-soft', hexToSoft(s.colorAccent));
 }

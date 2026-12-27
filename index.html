@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/07-flotantes.css"/>
   <link rel="stylesheet" href="css/08-responsive.css"/>
   <link rel="stylesheet" href="css/09-colores-patrones.css"/>
+  <link rel="stylesheet" href="css/11-tenido.css"/>
   <!-- Librerías para importar y exportar patrones escritos -->
   <script>
     window.pdfjsReady = import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
@@ -30,68 +31,65 @@
   <!-- ═══════════════════════════════════════════
        SIDEBAR DE NAVEGACIÓN
   ═══════════════════════════════════════════ -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-      <span class="logo-icon">🧶</span>
-      <div>MAFURAFU<br><small style="font-size:.6rem;opacity:.7;font-weight:600">CRAFTS & HUB</small></div>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-group-label">Principal</div>
-      <button class="nav-item active" data-page="tutoriales">
+  <header class="topbar" id="sidebar">
+    <div class="topbar-logo"><span>🧶</span> MAFURAFU</div>
+    <button class="btn-icon" id="sidebar-toggle" title="Menú" aria-label="Menú">☰</button>
+    <div class="topbar-menu">
+      <nav class="topbar-nav">
+      <details class="nav-group" name="menu"><summary>Principal</summary><div class="nav-drop">
+        <button class="nav-item active" data-page="tutoriales">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
         Tutoriales
       </button>
-      <button class="nav-item" data-page="proyectos">
+        <button class="nav-item" data-page="proyectos">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
         Proyectos
       </button>
-      <button class="nav-item" data-page="cotizaciones">
+        <button class="nav-item" data-page="cotizaciones">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Cotizaciones
       </button>
-      <div class="nav-group-label" style="margin-top:var(--space-3)">Inventario</div>
-      <button class="nav-item" data-page="estambres">
+      </div></details>
+      <details class="nav-group" name="menu"><summary>Inventario</summary><div class="nav-drop">
+        <button class="nav-item" data-page="estambres">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
         Estambres
       </button>
-      <button class="nav-item" data-page="materiales">
+        <button class="nav-item" data-page="materiales">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2.41 12.4A2 2 0 0 1 2 11V4a2 2 0 0 1 2-2h7a2 2 0 0 1 1.41.59l8.18 8.18a2 2 0 0 1 0 2.83z"/><line x1="7.5" y1="7.5" x2="7.51" y2="7.5"/></svg>
         Materiales
       </button>
-      <button class="nav-item" data-page="patrones-subidos">
+        <button class="nav-item" data-page="patrones-subidos">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         Patrones subidos
       </button>
-      <button class="nav-item" data-page="crear-patrones">
+        <button class="nav-item" data-page="crear-patrones">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
         Crear patrones
       </button>
-      <div class="nav-group-label" style="margin-top:var(--space-3)">Negocio</div>
-      <button class="nav-item" data-page="clientes">
+      </div></details>
+      <details class="nav-group" name="menu"><summary>Negocio</summary><div class="nav-drop">
+        <button class="nav-item" data-page="clientes">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         Clientes
       </button>
-      <button class="nav-item" data-page="cronometros">
+        <button class="nav-item" data-page="cronometros">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></svg>
         Cronómetros
       </button>
-      <div class="nav-group-label" style="margin-top:var(--space-3)">Ajustes</div>
-      <button class="nav-item" data-page="personalizar">
+      </div></details>
+      <details class="nav-group" name="menu"><summary>Ajustes</summary><div class="nav-drop">
+        <button class="nav-item" data-page="personalizar">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.19 14.69l-3.11-3.11a5 5 0 0 0-7.07-7.07L7 6.41a10 10 0 0 1 12.07-1.48z"/></svg>
         Personalizar
       </button>
-    </nav>
-    <div class="sidebar-footer">
-      <!-- Modo oscuro -->
-      <button class="btn-icon" id="dark-mode-btn" title="Modo oscuro" style="width:100%;border-radius:var(--radius-md);gap:var(--space-2);font-size:var(--fs-xs);font-weight:700;font-family:var(--font-display);justify-content:flex-start;padding:0 var(--space-3);">
-        🌙 Modo oscuro
-      </button>
-      <!-- Respaldo -->
-      <div style="position:relative">
-        <button class="btn-icon" id="backup-btn" style="width:100%;border-radius:var(--radius-md);gap:var(--space-2);font-size:var(--fs-xs);font-weight:700;font-family:var(--font-display);justify-content:flex-start;padding:0 var(--space-3);">
-          💾 Respaldo
-        </button>
-        <div class="backup-menu" id="backup-menu">
+      </div></details>
+      </nav>
+      <div class="topbar-tools">
+        <button class="btn-icon" id="dark-mode-btn" title="Modo claro u oscuro">🌙</button>
+        <div class="tool-wrap">
+          <button class="btn-icon" id="backup-btn" title="Respaldo">💾</button>
+          <div class="backup-menu" id="backup-menu">
           <div class="backup-menu-label">Exportar completo</div>
           <button class="backup-menu-item" id="export-btn">📦 Todo (JSON completo)</button>
           <div class="backup-menu-divider"></div>
@@ -107,12 +105,10 @@
           <button class="backup-menu-item" id="import-btn">📂 Importar JSON</button>
           <input type="file" id="import-file-input" accept="application/json,.json" hidden/>
         </div>
-      </div>
-      <!-- Reproductor flotante -->
-      <button class="btn-icon" id="open-player-btn" style="width:100%;border-radius:var(--radius-md);gap:var(--space-2);font-size:var(--fs-xs);font-weight:700;font-family:var(--font-display);justify-content:flex-start;padding:0 var(--space-3);">
-        ▶️ Reproductor
-      </button>
-      <div class="work-timer" id="work-timer">
+        </div>
+        <button class="btn-icon" id="open-player-btn" title="Reproductor">▶️</button>
+        <details class="nav-group timer-group" name="menu"><summary title="Temporizador">⏱️</summary><div class="nav-drop">
+          <div class="work-timer" id="work-timer">
         <div class="work-timer-heading">
           <span>⏱️ Temporizador</span>
           <span class="work-timer-status" id="work-timer-status">En pausa</span>
@@ -123,8 +119,10 @@
           <button type="button" class="btn-secondary work-timer-reset" id="work-timer-reset">Reiniciar</button>
         </div>
       </div>
+        </div></details>
+      </div>
     </div>
-  </aside>
+  </header>
 
   <!-- Overlay para cerrar sidebar en móvil -->
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -136,10 +134,6 @@
     <!-- HEADER -->
     <header class="header">
       <div class="header-top">
-        <!-- Botón hamburguesa (móvil) -->
-        <button class="btn-icon" id="sidebar-toggle" title="Menú" style="display:none">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
         <span class="header-page-title" id="header-page-title">Tutoriales</span>
         <div class="search-wrap">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -340,7 +334,7 @@
           </div>
 
           <!-- Resultado -->
-          <div class="quote-result-box" id="quote-result-box" style="align-self:start;position:sticky;top:var(--space-4)">
+          <div class="quote-result-box" id="quote-result-box" style="align-self:start;position:sticky;top:80px">
             <div class="quote-result-title">PRECIO FINAL AL PÚBLICO</div>
             <div class="quote-result-price" id="quote-price">$0.00</div>
             <div class="quote-breakdown" id="quote-breakdown">
@@ -992,21 +986,22 @@
   </div>
 </div>
 
-<script src="js/01-config.js"></script>
-<script src="js/02-utilidades.js"></script>
-<script src="js/03-colores.js"></script>
-<script src="js/04-interfaz.js"></script>
-<script src="js/05-tutoriales.js"></script>
-<script src="js/06-proyectos.js"></script>
-<script src="js/07-cotizaciones.js"></script>
-<script src="js/08-inventario.js"></script>
-<script src="js/09-patrones.js"></script>
-<script src="js/10-clientes.js"></script>
-<script src="js/11-cronometros.js"></script>
-<script src="js/12-respaldo.js"></script>
-<script src="js/13-eventos.js"></script>
-<script src="js/14-formularios.js"></script>
-<script src="js/15-main.js"></script>
-<script src="js/16-etiquetas.js"></script>
+<script src="JS/01-config.js"></script>
+<script src="JS/02-utilidades.js"></script>
+<script src="JS/03-colores.js"></script>
+<script src="JS/04-interfaz.js"></script>
+<script src="JS/05-tutoriales.js"></script>
+<script src="JS/06-proyectos.js"></script>
+<script src="JS/07-cotizaciones.js"></script>
+<script src="JS/08-inventario.js"></script>
+<script src="JS/09-patrones.js"></script>
+<script src="JS/10-clientes.js"></script>
+<script src="JS/11-cronometros.js"></script>
+<script src="JS/12-respaldo.js"></script>
+<script src="JS/13-eventos.js"></script>
+<script src="JS/14-formularios.js"></script>
+<script src="JS/15-main.js"></script>
+<script src="JS/16-etiquetas.js"></script>
+<script src="JS/17-barra.js"></script>
 </body>
 </html>

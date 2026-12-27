@@ -1,25 +1,5 @@
 /* 18. ADAPTABILIDAD MÓVIL (RESPONSIVE) */
-#sidebar-toggle { display: none; }
-
 @media (max-width: 768px) {
-  .sidebar {
-    position: fixed;
-    top: 0; bottom: 0; left: 0;
-    transform: translateX(-100%);
-  }
-  .sidebar.open { transform: translateX(0); }
-  
-  .sidebar-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    backdrop-filter: blur(2px);
-    z-index: 85;
-  }
-  .sidebar-overlay.active { display: block; }
-  
-  #sidebar-toggle { display: inline-flex; }
   .form-row { grid-template-columns: 1fr; }
   .page-content { padding: var(--space-4); padding-bottom: 6rem; }
   .fab { bottom: var(--space-4); right: var(--space-4); }
@@ -57,10 +37,9 @@
    El CSS del tag-chip usa .selected para indicar que está
    activo. Se distingue con fondo de acento y texto blanco.
 ══════════════════════════════════════════════════════════ */
-.color-chip.selected,
 .tag-chip.selected {
   background: var(--color-accent) !important;
-  color: #fff !important;
+  color: var(--color-on-accent) !important;
   border-color: var(--color-accent-dark) !important;
 }
 

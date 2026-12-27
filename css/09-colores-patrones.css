@@ -419,24 +419,3 @@
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
 }
-
-/* Contraste del resumen de cotización sobre su fondo lavanda en modo oscuro. */
-body.dark .quote-result-box {
-  color: #44138e;
-}
-body.dark .quote-result-box .quote-result-title {
-  color: #3f0091;
-}
-body.dark .quote-result-box .quote-result-price,
-body.dark .quote-result-box .quote-line {
-  color: #3a255a;
-}
-body.dark .quote-result-box .quote-line.total {
-  color: #241536;
-}
-body.dark .quote-result-box .quote-line .price-gain {
-  color: #11633d;
-}
-body.dark .quote-result-box .quote-line .price-gain.negative {
-  color: #a82d43;
-}

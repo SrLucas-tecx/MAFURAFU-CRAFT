@@ -1,0 +1,42 @@
+/* SPRINT 2 · TEÑIDO: todos los tonos salen de --color-accent */
+:root { --color-on-accent: #ffffff; }
+
+body {
+  --color-accent-dark: color-mix(in srgb, var(--color-accent) 80%, black);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface));
+  --color-accent-text: color-mix(in srgb, var(--color-accent) 70%, var(--color-text));
+}
+body:not(.dark) {
+  --color-surface-alt: color-mix(in srgb, var(--color-accent) 8%, white);
+  --color-border: color-mix(in srgb, var(--color-accent) 20%, white);
+}
+body.dark {
+  --color-bg: color-mix(in srgb, var(--color-accent) 7%, #121018);
+  --color-surface: color-mix(in srgb, var(--color-accent) 11%, #1b1824);
+  --color-surface-alt: color-mix(in srgb, var(--color-accent) 15%, #252130);
+  --color-border: color-mix(in srgb, var(--color-accent) 28%, #2e2a3a);
+  --color-text-muted: #b4adc6;
+  --color-accent-text: color-mix(in srgb, var(--color-accent) 45%, white);
+}
+body .header, body.dark .header { background: var(--color-bg); }
+
+/* Texto sobre fondos de acento */
+.btn-primary, .fab, .btn-save-custom-color, .detail-btn.selected, .font-option.selected,
+.color-type-tab.active.type-primario, .slot-type-btn.active[data-type="primario"],
+.project-avatar-edit-btn, .nav-group:has(.nav-item.active) > summary,
+.timer-group:has(.is-running) > summary, .btn-export-txt:hover, .btn-export-pdf:hover,
+.card-pattern-btn:hover, .pt-btn:hover, .btn-add-color:hover,
+.project-photo-upload:hover, .uploaded-file-card .uf-actions .uf-view:hover { color: var(--color-on-accent); }
+
+/* Texto de acento sobre fondos normales */
+.topbar-logo, .nav-item.active, .price-main, .timer-display, .work-timer-display,
+.quote-block-title, .quote-result-title, .tag-persona, .card-link-edit,
+.btn-add-color:not(:hover), .card-pattern-btn:not(:hover) { color: var(--color-accent-text); }
+
+/* Resumen del cotizador legible en ambos modos */
+.quote-result-box .quote-result-price, .quote-result-box .quote-line { color: var(--color-text); }
+body.dark .price-gain:not(.negative), body.dark .work-timer-status.is-running { color: #5fd89a; }
+
+/* Botones de la tarjeta de proyecto sin cortarse */
+.project-card-footer { flex-wrap: wrap; }
+.project-card-footer button { flex: 1 1 110px !important; min-width: 0; padding: var(--space-2) var(--space-3); }
