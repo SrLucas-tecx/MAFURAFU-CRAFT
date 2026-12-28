@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="css/08-responsive.css"/>
   <link rel="stylesheet" href="css/09-colores-patrones.css"/>
   <link rel="stylesheet" href="css/11-tenido.css"/>
+  <link rel="stylesheet" href="css/12-arcoiris.css"/>
+  <link rel="stylesheet" href="css/13-pestanas.css"/>
+  <link rel="stylesheet" href="css/14-remate.css"/>
   <!-- Librerías para importar y exportar patrones escritos -->
   <script>
     window.pdfjsReady = import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
@@ -200,6 +203,7 @@
         <div class="section-header">
           <h2 class="section-title">💲 Cotizador de precios</h2>
         </div>
+        <div class="q-tabs" id="q-tabs"></div>
         <div style="display:grid;gap:var(--space-6);grid-template-columns:1fr 1fr;max-width:900px" id="quote-layout">
           <!-- Formulario -->
           <div class="quote-card">
@@ -450,69 +454,71 @@
       <section class="page-section" id="page-personalizar">
         <div class="section-header"><h2 class="section-title">🎨 Personalizar interfaz</h2></div>
         <div class="customize-section">
-          <!-- Fondo -->
-          <div class="customize-card">
-            <h3>🖼️ Color de fondo</h3>
-            <div style="display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap">
-              <label style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:var(--fs-xs)">
-                <input type="color" id="bg-color-picker" value="#f5f0fb" style="width:52px;height:52px;border-radius:50%;border:3px solid var(--color-border);cursor:pointer;appearance:none;-webkit-appearance:none;padding:3px"/>
-                Color fondo
-              </label>
-              <label style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:var(--fs-xs)">
-                <input type="color" id="accent-color-picker" value="#9b6dff" style="width:52px;height:52px;border-radius:50%;border:3px solid var(--color-border);cursor:pointer;appearance:none;-webkit-appearance:none;padding:3px"/>
-                Color acento
-              </label>
+          <div class="settings-tabs" role="tablist" aria-label="Secciones de ajustes">
+            <button type="button" class="settings-tab" id="settings-tab-interface" role="tab" aria-selected="true" aria-controls="settings-panel-interface" tabindex="0">🎨 Paletas e interfaz</button>
+            <button type="button" class="settings-tab" id="settings-tab-colors" role="tab" aria-selected="false" aria-controls="settings-panel-colors" tabindex="-1">🧶 Gestión de colores</button>
+            <button type="button" class="settings-tab" id="settings-tab-rate" role="tab" aria-selected="false" aria-controls="settings-panel-rate" tabindex="-1">⏱️ Tarifa por hora</button>
+          </div>
+          <div class="settings-panel" id="settings-panel-interface" role="tabpanel" aria-labelledby="settings-tab-interface">
+            <div class="customize-card">
+              <h3>🌈 Paletas</h3>
+              <p class="form-hint">Toca una para aplicarla.</p>
+              <div class="pal-grid" id="pal-grid"></div>
+            </div>
+            <div class="customize-card">
+              <h3>🎡 Colores a tu gusto</h3>
+              <div class="wheel-row" id="wheel-row"></div>
+              <button type="button" class="btn-secondary" id="pal-reset">Restablecer colores</button>
+            </div>
+            <div class="customize-card">
+              <h3>🎨 Tonalidades</h3>
+              <div class="tone-grid" id="tone-grid"></div>
+            </div>
+            <div class="customize-card">
+              <h3>✍️ Tipografía</h3>
+              <div style="margin-bottom:var(--space-3)">
+                <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-2)">Fuente de títulos (display)</div>
+                <div class="font-preview-row" id="font-display-options"></div>
+              </div>
               <div>
-                <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-2)">Temas predefinidos</div>
-                <div class="color-theme-row" id="color-themes-row"></div>
+                <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-2)">Fuente de texto (body)</div>
+                <div class="font-preview-row" id="font-body-options"></div>
+              </div>
+              <div style="margin-top:var(--space-4)">
+                <label class="form-label">Agregar fuente desde Google Fonts (nombre exacto)</label>
+                <div style="display:flex;gap:var(--space-2)">
+                  <input class="form-input" type="text" id="custom-font-input" placeholder="Ej: Caveat, Lobster, Lato…" style="flex:1"/>
+                  <select class="form-select" id="custom-font-target" style="width:auto;padding:var(--space-3) var(--space-8) var(--space-3) var(--space-3)">
+                    <option value="display">Títulos</option>
+                    <option value="body">Texto</option>
+                  </select>
+                  <button class="btn-primary" id="load-custom-font-btn" style="white-space:nowrap">Cargar</button>
+                </div>
+                <p class="form-hint">Escribe el nombre de cualquier fuente de <a href="https://fonts.google.com" target="_blank" style="color:var(--color-accent)">Google Fonts</a></p>
               </div>
             </div>
           </div>
-          <!-- Gestión de colores -->
-          <div class="customize-card">
-            <h3>🎨 Gestión de colores</h3>
-            <p class="form-hint" style="margin-top:-2px">Agrega aquí todos los colores de estambre que necesites. Estarán disponibles al instante en tutoriales, proyectos y estambres.</p>
-            <div class="color-manage-add-row">
-              <input type="color" id="cm-new-hex" value="#ff69b4" title="Elegir color"/>
-              <input class="form-input" type="text" id="cm-new-name" placeholder="Nombre del color (ej. Coral)" maxlength="30"/>
-              <button class="btn-primary" id="cm-add-btn">+ Agregar color</button>
-            </div>
-            <div class="color-manage-grid" id="color-manage-grid"></div>
-          </div>
-          <!-- Tipografía -->
-          <div class="customize-card">
-            <h3>✍️ Tipografía</h3>
-            <div style="margin-bottom:var(--space-3)">
-              <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-2)">Fuente de títulos (display)</div>
-              <div class="font-preview-row" id="font-display-options"></div>
-            </div>
-            <div>
-              <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-2)">Fuente de texto (body)</div>
-              <div class="font-preview-row" id="font-body-options"></div>
-            </div>
-            <div style="margin-top:var(--space-4)">
-              <label class="form-label">Agregar fuente desde Google Fonts (nombre exacto)</label>
-              <div style="display:flex;gap:var(--space-2)">
-                <input class="form-input" type="text" id="custom-font-input" placeholder="Ej: Caveat, Lobster, Lato…" style="flex:1"/>
-                <select class="form-select" id="custom-font-target" style="width:auto;padding:var(--space-3) var(--space-8) var(--space-3) var(--space-3)">
-                  <option value="display">Títulos</option>
-                  <option value="body">Texto</option>
-                </select>
-                <button class="btn-primary" id="load-custom-font-btn" style="white-space:nowrap">Cargar</button>
+          <div class="settings-panel" id="settings-panel-colors" role="tabpanel" aria-labelledby="settings-tab-colors" hidden>
+            <div class="customize-card">
+              <div class="color-manager-heading">
+                <h3>🧶 Gestión de colores</h3>
+                <button type="button" class="btn-primary" id="manage-add-color-btn">+ Agregar color</button>
               </div>
-              <p class="form-hint">Escribe el nombre de cualquier fuente de <a href="https://fonts.google.com" target="_blank" style="color:var(--color-accent)">Google Fonts</a></p>
+              <p class="form-hint">Los colores personalizados se comparten entre estambres, tutoriales y proyectos. Los colores base no se pueden editar ni eliminar.</p>
+              <div class="color-manage-grid" id="color-manage-grid"></div>
             </div>
           </div>
-          <!-- Costo por hora -->
-          <div class="customize-card">
-            <h3>⏱️ Tarifa por hora (México)</h3>
-            <div class="hour-rate-row">
-              <label>Costo hora de trabajo:</label>
-              <input class="form-input" type="number" id="global-hour-rate" placeholder="200" min="1" step="1"/>
-              <span style="font-size:var(--fs-sm);color:var(--color-text-muted)">MXN / hora</span>
-              <button class="btn-primary" id="save-hour-rate-btn">Guardar</button>
+          <div class="settings-panel" id="settings-panel-rate" role="tabpanel" aria-labelledby="settings-tab-rate" hidden>
+            <div class="customize-card">
+              <h3>⏱️ Tarifa por hora (México)</h3>
+              <div class="hour-rate-row">
+                <label for="global-hour-rate">Costo hora de trabajo:</label>
+                <input class="form-input" type="number" id="global-hour-rate" placeholder="200" min="1" step="1"/>
+                <span style="font-size:var(--fs-sm);color:var(--color-text-muted)">MXN / hora</span>
+                <button class="btn-primary" id="save-hour-rate-btn">Guardar</button>
+              </div>
+              <p class="form-hint" style="margin-top:var(--space-2)">Esta tarifa se usa como base en el cotizador. Actualiza según el salario vigente.</p>
             </div>
-            <p class="form-hint" style="margin-top:var(--space-2)">Esta tarifa se usa como base en el cotizador. Actualiza según el salario vigente.</p>
           </div>
         </div>
       </section>
@@ -789,21 +795,30 @@
 <div class="modal-overlay" id="modal-estambre">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 class="modal-title">🧶 Agregar estambre</h2>
+      <h2 class="modal-title" id="yarn-modal-title">🧶 Agregar estambre</h2>
       <button class="modal-close" data-modal="modal-estambre">✕</button>
     </div>
+    <input type="hidden" id="y-edit-id"/>
     <div class="form-group">
       <label class="form-label">Nombre / marca <span class="req">*</span></label>
       <input class="form-input" type="text" id="y-nombre" placeholder="Ej. Caron · Amigurumi suave"/>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label class="form-label">Color <span class="req">*</span></label>
-        <div class="color-chips-grid" id="yarn-color-chips" style="max-height:120px;overflow-y:auto"></div>
-        <div class="selected-color-row" id="yarn-selected-row" style="margin-top:var(--space-2)">
-          <div class="color-preview-swatch" id="yarn-swatch"></div>
-          <span class="selected-color-name" id="yarn-color-name">Ninguno</span>
+        <label class="form-label" for="y-color-name">Nombre del color <span class="req">*</span></label>
+        <input class="form-input" type="text" id="y-color-name" placeholder="Ej. Rosa pastel"/>
+        <div class="yarn-color-picker-row">
+          <label class="yarn-color-picker" for="y-color-picker">
+            <input type="color" id="y-color-picker" value="#ff69b4" aria-label="Elegir color RGB"/>
+            <span>Elegir color</span>
+          </label>
         </div>
+        <label class="form-label">O elegir un color existente</label>
+        <button type="button" class="yarn-existing-trigger" id="yarn-existing-open" aria-haspopup="dialog" aria-controls="modal-existing-yarn-color">
+          <span class="yarn-existing-trigger-dot" id="yarn-existing-trigger-dot"></span>
+          <span id="yarn-existing-trigger-label">Buscar un color existente</span>
+          <span class="yarn-existing-chevron" aria-hidden="true">⌄</span>
+        </button>
       </div>
       <div class="form-group">
         <label class="form-label">Gramaje (g)</label>
@@ -826,6 +841,23 @@
       <button class="btn-secondary" data-modal="modal-estambre">Cancelar</button>
       <button class="btn-primary" id="save-estambre-btn">Guardar estambre</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay existing-yarn-color-overlay" id="modal-existing-yarn-color" role="dialog" aria-modal="true" aria-labelledby="yarn-existing-modal-title">
+  <div class="modal-box existing-yarn-color-modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="yarn-existing-modal-title">Seleccionar color existente</h2>
+        <p class="form-hint">Busca por nombre de color</p>
+      </div>
+      <button type="button" class="modal-close" data-modal="modal-existing-yarn-color" aria-label="Cerrar">✕</button>
+    </div>
+    <label class="yarn-existing-search">
+      <span aria-hidden="true">🔍</span>
+      <input class="form-input" type="search" id="yarn-existing-search" placeholder="Buscar color..." aria-label="Buscar colores existentes" autocomplete="off"/>
+    </label>
+    <div class="yarn-existing-list" id="yarn-existing-color-list" role="listbox" aria-label="Colores existentes"></div>
   </div>
 </div>
 
@@ -986,6 +1018,47 @@
   </div>
 </div>
 
+<div class="modal-overlay app-dialog-overlay" id="app-dialog" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message" aria-hidden="true">
+  <div class="modal-box" role="document">
+    <div class="modal-header">
+      <h2 class="modal-title" id="app-dialog-title"></h2>
+    </div>
+    <p class="app-dialog-message" id="app-dialog-message"></p>
+    <label class="form-group" id="app-dialog-input-wrap" hidden>
+      <span class="form-label">Nombre</span>
+      <input class="form-input" type="text" id="app-dialog-input" autocomplete="off"/>
+    </label>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="app-dialog-cancel">Cancelar</button>
+      <button type="button" class="btn-primary" id="app-dialog-confirm">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-color">
+  <div class="modal-box modal-small">
+    <div class="modal-header">
+      <h2 class="modal-title" id="palette-color-modal-title">🎨 Agregar color de estambre</h2>
+      <button type="button" class="modal-close" data-modal="modal-add-color" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="palette-color-form">
+      <input type="hidden" id="palette-color-original-name"/>
+      <div class="form-group">
+        <label class="form-label" for="palette-color-name">Nombre del color</label>
+        <input class="form-input" type="text" id="palette-color-name" placeholder="Ej. Coral" maxlength="30"/>
+      </div>
+      <div class="form-group color-add-picker-row">
+        <label class="form-label" for="palette-color-hex">Elige el tono</label>
+        <input type="color" id="palette-color-hex" value="#ff69b4" aria-label="Elegir tono"/>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-modal="modal-add-color">Cancelar</button>
+        <button type="submit" class="btn-primary" id="palette-color-save-btn">Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="JS/01-config.js"></script>
 <script src="JS/02-utilidades.js"></script>
 <script src="JS/03-colores.js"></script>
@@ -1003,5 +1076,7 @@
 <script src="JS/15-main.js"></script>
 <script src="JS/16-etiquetas.js"></script>
 <script src="JS/17-barra.js"></script>
+<script src="JS/18-paletas.js"></script>
+<script src="JS/19-pestanas.js"></script>
 </body>
 </html>

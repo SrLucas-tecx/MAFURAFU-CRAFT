@@ -106,9 +106,9 @@ function renderTutCard(p) {
   </article>`;
 }
 
-function deleteTutorial(id) {
+async function deleteTutorial(id) {
   const p=state.patterns.find(x=>x.id===id);
-  if(!p||!confirm(`¿Eliminar "${p.titulo}"?`))return;
+  if(!p||!await showConfirmDialog(`¿Eliminar "${p.titulo}"?`))return;
   state.patterns=state.patterns.filter(x=>x.id!==id);
   savePatterns(); renderCarousel(); renderCatalog();
   showToast('🗑 Tutorial eliminado');

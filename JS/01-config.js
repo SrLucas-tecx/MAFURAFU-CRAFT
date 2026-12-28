@@ -10,6 +10,9 @@ const YARN_COLORS_DEFAULT = [
   { name:'Morado',  hex:'#9b6dff' }, { name:'Blanco',  hex:'#e8e8e8' },
   { name:'Naranja', hex:'#ff9a3c' }, { name:'Rojo',    hex:'#e05c6e' },
   { name:'Negro',   hex:'#3d3d3d' }, { name:'Café',    hex:'#a0522d' },
+  { name:'Turquesa',hex:'#20c9b7' }, { name:'Coral',   hex:'#ff6b6b' },
+  { name:'Lila',    hex:'#c084fc' }, { name:'Menta',   hex:'#7bdcb5' },
+  { name:'Vino',    hex:'#9d174d' },
 ];
 
 const DISPLAY_FONTS = [

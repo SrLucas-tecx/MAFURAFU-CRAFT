@@ -37,9 +37,9 @@ function renderProjects() {
   grid.querySelectorAll('.btn-finish').forEach(b=>b.addEventListener('click',()=>{
     setProjectStatus(b.dataset.id,b.dataset.nextStatus||'terminado');
   }));
-  grid.querySelectorAll('.btn-delete-proj').forEach(b=>b.addEventListener('click',()=>{
+  grid.querySelectorAll('.btn-delete-proj').forEach(b=>b.addEventListener('click',async()=>{
     const pr=state.projects.find(x=>x.id===b.dataset.id);
-    if(!pr||!confirm(`¿Eliminar proyecto "${pr.nombre}"?`))return;
+    if(!pr||!await showConfirmDialog(`¿Eliminar proyecto "${pr.nombre}"?`))return;
     state.projects=state.projects.filter(x=>x.id!==b.dataset.id);
     saveProjects(); renderProjects(); showToast('🗑 Proyecto eliminado');
   }));
@@ -96,7 +96,7 @@ function renderProjectCard(p) {
 
   const avatarContent=p.photos?.[0]?`<img src="${p.photos[0]}" alt="${escHtml(p.nombre)}">`:escHtml((p.nombre||'?').charAt(0).toUpperCase());
 
-  const extras=(p.extras||[]).map(e=>`<span class="tag tag-custom">${e}</span>`).join('');
+  const extras=(p.extras||[]).map(e=>`<span class="tag tag-custom">${escHtml(e)}</span>`).join('');
   const colors=colorsChipsHtml(p.colors);
   const bodyHtml=`
     ${p.notas?`<div style="font-size:var(--fs-xs);color:var(--color-text-muted)">${escHtml(p.notas)}</div>`:''}

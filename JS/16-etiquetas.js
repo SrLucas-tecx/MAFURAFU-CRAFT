@@ -11,7 +11,8 @@ function renderTagElement(tagObj) {
     const label=document.createElement('label');
     label.className='color-chip tag-chip'; label.style.cursor='pointer';
     label.innerHTML=`<input type="checkbox" value="${escHtml(tagObj.id)}" style="display:none"> ${escHtml(tagObj.emoji)} ${escHtml(tagObj.name)}`;
-    label.addEventListener('click',()=>{
+    label.addEventListener('click',e=>{
+      e.preventDefault(); // evita que el <label> vuelva a desmarcar la casilla
       const chk=label.querySelector('input');
       chk.checked=!chk.checked; label.classList.toggle('selected',chk.checked);
     });

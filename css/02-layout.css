@@ -157,6 +157,8 @@
 .color-btn:hover { transform: scale(1.15); }
 .color-btn.active { border-color: var(--color-text); transform: scale(1.2); box-shadow: var(--shadow-sm); }
 .color-btn[data-color="Todos"] { background: conic-gradient(#f9d423,#ff8fab,#6bcb77,#4d9de0,#9b6dff,#f9d423); }
+.color-btn-add { display: inline-flex; align-items: center; justify-content: center; border: 1.5px dashed var(--color-accent); background: var(--color-surface-alt); color: var(--color-accent); font-size: 1.1rem; font-weight: 900; }
+.color-btn-add:hover { background: var(--color-accent); color: var(--color-on-accent, #fff); }
 
 .page-content { flex: 1; padding: var(--space-6); }
 .page-section { display: none; }

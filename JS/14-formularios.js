@@ -26,11 +26,10 @@ function initModalContext(modalId) {
 
   if(modalId==='modal-estambre') {
     ['y-nombre','y-gramaje','y-cantidad'].forEach(id=>{ const el=document.getElementById(id);if(el)el.value=''; });
-    window._yarnColorWidget=colorWidgetSetup({
-      pickerId:null,hexId:null,previewId:null,nameId:null,
-      chipGridId:'yarn-color-chips',addBtnId:null,panelId:null,saveId:null,
-      swatchId:'yarn-swatch',labelId:'yarn-color-name',currentSelected:null,
-    });
+    document.getElementById('y-edit-id').value='';
+    document.getElementById('yarn-modal-title').textContent='🧶 Agregar estambre';
+    document.getElementById('save-estambre-btn').textContent='Guardar estambre';
+    window._yarnColorWidget=initYarnColorWidget();
   }
 
   if(modalId==='modal-material') {

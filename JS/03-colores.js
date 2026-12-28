@@ -37,57 +37,210 @@ function colorsChipsHtml(colorsArr) {
   }).join('');
 }
 
+function initYarnColorWidget(selected=null) {
+  const nameInput=document.getElementById('y-color-name');
+  const picker=document.getElementById('y-color-picker');
+  const existingTrigger=document.getElementById('yarn-existing-open');
+  const existingLabel=document.getElementById('yarn-existing-trigger-label');
+  const existingDot=document.getElementById('yarn-existing-trigger-dot');
+  const existingSearch=document.getElementById('yarn-existing-search');
+  const existingList=document.getElementById('yarn-existing-color-list');
+  if(!nameInput||!picker||!existingTrigger||!existingLabel||!existingDot||!existingSearch||!existingList)return null;
+
+  const renderExistingColors=(query='')=>{
+    const colors=allColors();
+    const matches=colors.map((color,index)=>({color,index}))
+      .filter(({color})=>color.name.toLowerCase().includes(query.trim().toLowerCase()));
+    if(!matches.length) {
+      existingList.innerHTML='<p class="yarn-existing-empty">No se encontraron colores.</p>';
+      return;
+    }
+    existingList.innerHTML=matches.map(({color,index})=>{
+      const selectedColor=color.name===nameInput.value.trim()
+        &&color.hex.toLowerCase()===picker.value.toLowerCase();
+      return `<button type="button" class="yarn-existing-option${selectedColor?' selected':''}" role="option"
+        aria-selected="${selectedColor}" data-color-index="${index}">
+        <span class="yarn-existing-option-dot" style="background:${escHtml(color.hex)}"></span>
+        <span class="yarn-existing-option-info"><strong>${escHtml(color.name)}</strong><small>${color.hex.toUpperCase()}</small></span>
+        <span class="yarn-existing-option-check" aria-hidden="true">${selectedColor?'✓':''}</span>
+      </button>`;
+    }).join('');
+  };
+
+  const setColor=(name,hex)=>{
+    nameInput.value=name||'';
+    picker.value=normHex(hex)||'#ff69b4';
+    const match=allColors().find(color=>color.name===name&&color.hex.toLowerCase()===picker.value.toLowerCase());
+    existingLabel.textContent=match?`Color existente: ${name}`:'Buscar un color existente';
+    existingDot.style.backgroundColor=match?match.hex:'transparent';
+  };
+  if(selected)setColor(selected.name,selected.hex);
+  else setColor('','#ff69b4');
+
+  if(!existingTrigger.dataset.bound) {
+    existingTrigger.dataset.bound='1';
+    existingTrigger.addEventListener('click',()=>{
+      existingSearch.value='';
+      renderExistingColors();
+      openModal('modal-existing-yarn-color');
+      existingSearch.focus();
+    });
+    existingSearch.addEventListener('input',()=>renderExistingColors(existingSearch.value));
+    existingList.addEventListener('click',event=>{
+      const option=event.target.closest('[data-color-index]');
+      if(!option)return;
+      const color=allColors()[Number(option.dataset.colorIndex)];
+      if(!color)return;
+      setColor(color.name,color.hex);
+      closeModal('modal-existing-yarn-color');
+    });
+    const clearExisting=()=>{
+      existingLabel.textContent='Buscar un color existente';
+      existingDot.style.backgroundColor='transparent';
+    };
+    nameInput.addEventListener('input',clearExisting);
+    picker.addEventListener('input',clearExisting);
+  }
+
+  return{
+    get currentSelected() {
+      const name=nameInput.value.trim();
+      return name?{name,hex:picker.value}:null;
+    },
+    selectColor:setColor,
+  };
+}
+
 function toEmbedUrl(url) {
   if(!url||!url.trim())return'';
   const m=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m?`https://www.youtube.com/embed/${m[1]}?rel=0`:'';
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MÓDULO: GESTIÓN GLOBAL DE COLORES (página Personalizar)
-   Sección independiente para agregar/eliminar colores de
-   estambre disponibles en toda la app (tutoriales, proyectos,
-   estambres).
-═══════════════════════════════════════════════════════════ */
 function renderColorManager() {
   const grid=document.getElementById('color-manage-grid');
   if(!grid)return;
-  grid.innerHTML=allColors().map((c,i)=>{
-    const isDefault=i<YARN_COLORS_DEFAULT.length;
-    return `<div class="color-manage-item${isDefault?' is-default':''}">
-      <span class="cm-dot" style="background:${c.hex}"></span>
-      <span class="cm-name">${escHtml(c.name)}</span>
-      ${!isDefault?`<button type="button" class="cm-remove" data-r="${escHtml(c.name)}" title="Eliminar color">×</button>`:''}
+  grid.innerHTML=allColors().map((color,index)=>{
+    const isCustom=index>=YARN_COLORS_DEFAULT.length;
+    return `<div class="color-manage-item${isCustom?'':' is-default'}">
+      <span class="cm-dot" style="background:${escHtml(color.hex)}"></span>
+      <span class="cm-name" title="${escHtml(color.name)}">${escHtml(color.name)}</span>
+      ${isCustom?`<button type="button" class="cm-edit" data-name="${escHtml(color.name)}" aria-label="Editar ${escHtml(color.name)}" title="Editar">✏️</button>
+      <button type="button" class="cm-remove" data-name="${escHtml(color.name)}" aria-label="Eliminar ${escHtml(color.name)}" title="Eliminar">×</button>`:'<span class="cm-default-label">Base</span>'}
     </div>`;
   }).join('');
-  grid.querySelectorAll('.cm-remove').forEach(b=>{
-    b.addEventListener('click',()=>{
-      if(!confirm(`¿Eliminar color "${b.dataset.r}"?`))return;
-      state.customColors=state.customColors.filter(c=>c.name!==b.dataset.r);
-      saveColors(); renderColorPalette(); renderColorManager();
-      showToast('🗑 Color eliminado');
+  grid.querySelectorAll('.cm-edit').forEach(button=>{
+    button.addEventListener('click',()=>openColorEditor(button.dataset.name));
+  });
+  grid.querySelectorAll('.cm-remove').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      const color=state.customColors.find(item=>item.name===button.dataset.name);
+      if(!color||!await showConfirmDialog(`¿Eliminar el color "${color.name}"?`))return;
+      const previousColors=state.customColors;
+      state.customColors=previousColors.filter(item=>item!==color);
+      if(!saveColors()) {
+        state.customColors=previousColors;
+        return;
+      }
+      if(state.ui.filterColor===color.name)state.ui.filterColor='Todos';
+      renderColorManager();
+      renderColorPalette();
+      if(state.ui.currentPage==='tutoriales'||state.ui.currentPage==='proyectos')renderCurrentPage();
+      showToast(`🗑 Color "${color.name}" eliminado`);
     });
   });
+}
 
-  // Botón "+ Agregar color" — se conecta una sola vez (evita duplicados
-  // porque este panel se vuelve a renderizar cada vez que se navega
-  // a la página Personalizar)
-  const addBtn=document.getElementById('cm-add-btn');
-  if(addBtn && !addBtn.dataset.bound) {
-    addBtn.dataset.bound='1';
-    addBtn.addEventListener('click',()=>{
-      const nameInput=document.getElementById('cm-new-name');
-      const hexInput=document.getElementById('cm-new-hex');
-      const nm=(nameInput?.value||'').trim();
-      const hx=hexInput?.value||'#9b6dff';
-      if(!nm){showToast('⚠️ Escribe un nombre para el color','error');return;}
-      if(allColors().find(c=>c.name.toLowerCase()===nm.toLowerCase())){showToast(`"${nm}" ya existe`,'error');return;}
-      state.customColors.push({name:nm,hex:hx,custom:true});
-      saveColors(); renderColorPalette(); renderColorManager();
-      if(nameInput) nameInput.value='';
-      showToast(`✅ Color "${nm}" agregado`,'success');
-    });
+function openColorEditor(originalName='') {
+  const form=document.getElementById('palette-color-form');
+  const nameInput=document.getElementById('palette-color-name');
+  const hexInput=document.getElementById('palette-color-hex');
+  const originalInput=document.getElementById('palette-color-original-name');
+  const title=document.getElementById('palette-color-modal-title');
+  const saveButton=document.getElementById('palette-color-save-btn');
+  if(!form||!nameInput||!hexInput||!originalInput||!title||!saveButton) {
+    throw new Error('No se encontró el formulario para gestionar colores.');
   }
+  form.reset();
+  originalInput.value=originalName;
+  if(originalName) {
+    const color=state.customColors.find(item=>item.name===originalName);
+    if(!color)return;
+    nameInput.value=color.name;
+    hexInput.value=color.hex;
+    title.textContent='✏️ Editar color de estambre';
+    saveButton.textContent='Guardar cambios';
+  } else {
+    title.textContent='🎨 Agregar color de estambre';
+    saveButton.textContent='Agregar';
+  }
+  openModal('modal-add-color');
+  nameInput.focus();
+}
+
+function ensureColorExists(name,hex) {
+  const existing=allColors().find(color=>color.name.toLowerCase()===name.toLowerCase());
+  if(existing) {
+    if(existing.hex.toLowerCase()===hex.toLowerCase())return true;
+    showToast(`Ya existe un color llamado "${existing.name}". Elige ese color o usa otro nombre.`,'error');
+    return false;
+  }
+  const color={name,hex,custom:true};
+  state.customColors.push(color);
+  if(!saveColors()) {
+    state.customColors.pop();
+    return false;
+  }
+  renderColorManager();
+  renderColorPalette();
+  return true;
+}
+
+function initColorAddDialog() {
+  const form=document.getElementById('palette-color-form');
+  const nameInput=document.getElementById('palette-color-name');
+  const hexInput=document.getElementById('palette-color-hex');
+  const originalInput=document.getElementById('palette-color-original-name');
+  const manageAddButton=document.getElementById('manage-add-color-btn');
+  if(!form||!nameInput||!hexInput||!originalInput||form.dataset.bound)return;
+  form.dataset.bound='1';
+  manageAddButton?.addEventListener('click',()=>openColorEditor());
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const name=nameInput.value.trim();
+    if(!name) {
+      showToast('⚠️ Escribe un nombre para el color','error');
+      nameInput.focus();
+      return;
+    }
+    const originalName=originalInput.value;
+    const existing=originalName?state.customColors.find(color=>color.name===originalName):null;
+    if(originalName&&!existing) {
+      showToast('⚠️ El color que intentas editar ya no existe','error');
+      closeModal('modal-add-color');
+      return;
+    }
+    if(allColors().some(color=>color.name.toLowerCase()===name.toLowerCase()&&color!==existing)) {
+      showToast(`"${name}" ya existe`,'error');
+      nameInput.focus();
+      return;
+    }
+    const previousName=existing?.name;
+    const previousHex=existing?.hex;
+    if(existing)Object.assign(existing,{name,hex:hexInput.value});
+    else state.customColors.push({name,hex:hexInput.value,custom:true});
+    if(!saveColors()) {
+      if(existing)Object.assign(existing,{name:previousName,hex:previousHex});
+      else state.customColors.pop();
+      return;
+    }
+    if(previousName&&state.ui.filterColor===previousName)state.ui.filterColor=name;
+    renderColorManager();
+    renderColorPalette();
+    closeModal('modal-add-color');
+    form.reset();
+    showToast(existing?`✅ Color "${name}" actualizado`:`✅ Color "${name}" agregado`,'success');
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -108,6 +261,14 @@ function renderColorPalette() {
   };
   mkBtn('Todos','background:conic-gradient(#f9d423,#ff8fab,#6bcb77,#4d9de0,#9b6dff,#f9d423)');
   allColors().forEach(({name,hex})=>mkBtn(name,`background:${hex}`));
+  const addBtn=document.createElement('button');
+  addBtn.type='button';
+  addBtn.className='color-btn color-btn-add';
+  addBtn.textContent='+';
+  addBtn.title='Agregar color';
+  addBtn.setAttribute('aria-label','Agregar color de estambre');
+  addBtn.addEventListener('click',()=>openColorEditor());
+  pal.appendChild(addBtn);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -150,9 +311,9 @@ function colorWidgetSetup(cfg) {
       });
     });
     grid.querySelectorAll('.chip-remove').forEach(b=>{
-      b.addEventListener('click',e=>{
+      b.addEventListener('click',async e=>{
         e.stopPropagation();
-        if(!confirm(`¿Eliminar color "${b.dataset.r}"?`))return;
+        if(!await showConfirmDialog(`¿Eliminar color "${b.dataset.r}"?`))return;
         state.customColors=state.customColors.filter(c=>c.name!==b.dataset.r);
         saveColors(); renderColorPalette();
         renderChips(cfg.currentSelected);
@@ -285,11 +446,11 @@ function multiColorWidgetSetup(cfg) {
       });
     });
     grid.querySelectorAll('.chip-remove').forEach(b=>{
-      b.addEventListener('click',e=>{
+      b.addEventListener('click',async e=>{
         e.stopPropagation();
-        if(!confirm(`¿Eliminar color "${b.dataset.r}"?`))return;
+        if(!await showConfirmDialog(`¿Eliminar color "${b.dataset.r}"?`))return;
         state.customColors=state.customColors.filter(c=>c.name!==b.dataset.r);
-        saveColors(); renderColorPalette(); renderColorManager();
+        saveColors(); renderColorPalette();
         removeColor(b.dataset.r);
         showToast('🗑 Color eliminado');
       });
@@ -355,7 +516,7 @@ function multiColorWidgetSetup(cfg) {
       if(!nm){showToast('⚠️ Escribe un nombre','error');return;}
       if(allColors().find(c=>c.name.toLowerCase()===nm.toLowerCase())){showToast(`"${nm}" ya existe`,'error');return;}
       state.customColors.push({name:nm,hex:hxv,custom:true});
-      saveColors(); renderColorPalette(); renderColorManager();
+      saveColors(); renderColorPalette();
       toggleColor(nm,hxv);
       if(panel)panel.classList.remove('open');
       if(document.getElementById(nameId)) document.getElementById(nameId).value='';

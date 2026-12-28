@@ -37,6 +37,7 @@ function renderYarns() {
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span class="yarn-level-label">${levelLabel[closestLevel]||'Nivel desconocido'}</span>
         <div style="display:flex;gap:4px">
+          <button class="btn-icon" data-yid="${y.id}" data-action="edit" title="Editar estambre" aria-label="Editar estambre" style="width:28px;height:28px;font-size:.8rem">✏️</button>
           <button class="btn-icon" data-yid="${y.id}" data-action="up" title="Subir nivel" style="width:28px;height:28px;font-size:.8rem">+</button>
           <button class="btn-icon" data-yid="${y.id}" data-action="down" title="Bajar nivel" style="width:28px;height:28px;font-size:.8rem">−</button>
           <button class="btn-danger" data-yid="${y.id}" data-action="del" style="font-size:var(--fs-xs);padding:2px 8px">🗑</button>
@@ -46,18 +47,40 @@ function renderYarns() {
   }).join('');
 
   grid.querySelectorAll('[data-action]').forEach(b=>{
-    b.addEventListener('click',()=>{
+    b.addEventListener('click',async()=>{
       const yarn=state.yarns.find(x=>x.id===b.dataset.yid);
       if(!yarn)return;
+      if(b.dataset.action==='edit') {
+        openYarnEditModal(yarn.id);
+        return;
+      }
       if(b.dataset.action==='up') yarn.level=Math.min(100,yarn.level+25);
       if(b.dataset.action==='down') yarn.level=Math.max(0,yarn.level-25);
       if(b.dataset.action==='del'){
-        if(!confirm(`¿Eliminar "${yarn.nombre}"?`))return;
+        if(!await showConfirmDialog(`¿Eliminar "${yarn.nombre}"?`))return;
         state.yarns=state.yarns.filter(x=>x.id!==b.dataset.yid);
       }
       saveYarns(); renderYarns();
     });
   });
+}
+
+function openYarnEditModal(id) {
+  const yarn=state.yarns.find(item=>item.id===id);
+  if(!yarn)return;
+  initModalContext('modal-estambre');
+  document.getElementById('y-edit-id').value=yarn.id;
+  document.getElementById('yarn-modal-title').textContent='✏️ Editar estambre';
+  document.getElementById('save-estambre-btn').textContent='Guardar cambios';
+  document.getElementById('y-nombre').value=yarn.nombre||'';
+  document.getElementById('y-gramaje').value=yarn.gramaje??'';
+  document.getElementById('y-cantidad').value=yarn.cantidad??'';
+  state.ui.yarnLevel=Number(yarn.level??100);
+  document.querySelectorAll('#modal-estambre [data-level]').forEach(button=>{
+    button.classList.toggle('selected',Number(button.dataset.level)===state.ui.yarnLevel);
+  });
+  window._yarnColorWidget.selectColor(yarn.color,yarn.colorHex||getHex(yarn.color));
+  openModal('modal-estambre');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -101,13 +124,13 @@ function renderMaterials() {
     </div>`).join('');
 
   grid.querySelectorAll('[data-action]').forEach(b=>{
-    b.addEventListener('click',()=>{
+    b.addEventListener('click',async()=>{
       const mat=state.materials.find(x=>x.id===b.dataset.mid);
       if(!mat)return;
       if(b.dataset.action==='up') mat.cantidad=(mat.cantidad||0)+1;
       if(b.dataset.action==='down') mat.cantidad=Math.max(0,(mat.cantidad||0)-1);
       if(b.dataset.action==='del'){
-        if(!confirm(`¿Eliminar "${mat.nombre}"?`))return;
+        if(!await showConfirmDialog(`¿Eliminar "${mat.nombre}"?`))return;
         state.materials=state.materials.filter(x=>x.id!==b.dataset.mid);
       }
       saveMaterials(); renderMaterials();

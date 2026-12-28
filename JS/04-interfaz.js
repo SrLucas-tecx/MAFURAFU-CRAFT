@@ -39,6 +39,7 @@ function hexToSoft(hex) {
 }
 
 function renderCustomizePanel() {
+  initSettingsTabs();
   renderColorManager();
   // Temas de color
   const tr=document.getElementById('color-themes-row');
@@ -107,7 +108,8 @@ function renderCustomizePanel() {
 
   // Cargar fuente personalizada
   const loadBtn=document.getElementById('load-custom-font-btn');
-  if(loadBtn) {
+  if(loadBtn && !loadBtn.dataset.bound) {
+    loadBtn.dataset.bound='1';
     loadBtn.addEventListener('click',()=>{
       const fontName=document.getElementById('custom-font-input').value.trim();
       const target=document.getElementById('custom-font-target').value;
@@ -127,7 +129,8 @@ function renderCustomizePanel() {
 
   // Guardar tarifa
   const saveHR=document.getElementById('save-hour-rate-btn');
-  if(saveHR) {
+  if(saveHR && !saveHR.dataset.bound) {
+    saveHR.dataset.bound='1';
     saveHR.addEventListener('click',()=>{
       state.settings.hourRate=Number(hr?.value||200);
       saveSettings();
@@ -137,6 +140,43 @@ function renderCustomizePanel() {
       showToast('⏱️ Tarifa guardada','success');
     });
   }
+}
+
+function initSettingsTabs() {
+  const tabs=document.querySelector('.settings-tabs');
+  const section=tabs?.closest('.customize-section');
+  if(!tabs||!section||tabs.dataset.bound)return;
+  tabs.dataset.bound='1';
+
+  const activate=tab=>{
+    tabs.querySelectorAll('[role="tab"]').forEach(button=>{
+      const selected=button===tab;
+      button.setAttribute('aria-selected',String(selected));
+      button.tabIndex=selected?0:-1;
+    });
+    section.querySelectorAll('.settings-panel').forEach(panel=>{
+      panel.hidden=panel.id!==tab.getAttribute('aria-controls');
+    });
+  };
+
+  tabs.addEventListener('click',event=>{
+    const tab=event.target.closest('[role="tab"]');
+    if(tab&&tabs.contains(tab))activate(tab);
+  });
+  tabs.addEventListener('keydown',event=>{
+    const buttons=[...tabs.querySelectorAll('[role="tab"]')];
+    const index=buttons.indexOf(event.target);
+    if(index<0)return;
+    let next=index;
+    if(event.key==='ArrowRight')next=(index+1)%buttons.length;
+    else if(event.key==='ArrowLeft')next=(index-1+buttons.length)%buttons.length;
+    else if(event.key==='Home')next=0;
+    else if(event.key==='End')next=buttons.length-1;
+    else return;
+    event.preventDefault();
+    buttons[next].focus();
+    activate(buttons[next]);
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -197,7 +237,10 @@ function openModal(id) {
 }
 function closeModal(id) {
   const m=document.getElementById(id);
-  if(m){m.classList.remove('open');document.body.style.overflow='';}
+  if(m) {
+    m.classList.remove('open');
+    document.body.style.overflow=document.querySelector('.modal-overlay.open')?'hidden':'';
+  }
 }
 function closeAllModals() {
   document.querySelectorAll('.modal-overlay.open').forEach(m=>{m.classList.remove('open');});

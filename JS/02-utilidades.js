@@ -41,6 +41,83 @@ function showToast(msg, type='default') {
   setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); }, 3200);
 }
 
+function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',confirmLabel='Aceptar',cancelLabel='Cancelar'}) {
+  const overlay=document.getElementById('app-dialog');
+  const titleEl=document.getElementById('app-dialog-title');
+  const messageEl=document.getElementById('app-dialog-message');
+  const inputWrap=document.getElementById('app-dialog-input-wrap');
+  const input=document.getElementById('app-dialog-input');
+  const confirmButton=document.getElementById('app-dialog-confirm');
+  const cancelButton=document.getElementById('app-dialog-cancel');
+  if(!overlay||!titleEl||!messageEl||!inputWrap||!input||!confirmButton||!cancelButton) {
+    throw new Error('No se encontró la interfaz de diálogo de la aplicación.');
+  }
+  if(overlay.classList.contains('open'))throw new Error('Ya hay un diálogo abierto.');
+
+  titleEl.textContent=title;
+  messageEl.textContent=message;
+  inputWrap.hidden=!showInput;
+  input.value=String(inputValue??'');
+  confirmButton.textContent=confirmLabel;
+  cancelButton.textContent=cancelLabel;
+  overlay.setAttribute('aria-hidden','false');
+  overlay.classList.add('open');
+
+  const previousFocus=document.activeElement;
+  const previousOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+
+  return new Promise(resolve=>{
+    const cancelValue=showInput?null:false;
+    let finished=false;
+    const finish=value=>{
+      if(finished)return;
+      finished=true;
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow=previousOverflow;
+      document.removeEventListener('keydown',handleKeydown);
+      overlay.onclick=null;
+      confirmButton.onclick=null;
+      cancelButton.onclick=null;
+      if(previousFocus instanceof HTMLElement&&previousFocus.isConnected)previousFocus.focus();
+      resolve(value);
+    };
+    const handleKeydown=event=>{
+      if(event.key==='Escape') {
+        event.preventDefault();
+        finish(cancelValue);
+      } else if(event.key==='Enter'&&showInput&&event.target===input) {
+        event.preventDefault();
+        finish(input.value);
+      } else if(event.key==='Tab') {
+        const focusable=showInput?[input,cancelButton,confirmButton]:[cancelButton,confirmButton];
+        const index=focusable.indexOf(document.activeElement);
+        if(event.shiftKey&&index<=0) {
+          event.preventDefault();
+          focusable[focusable.length-1].focus();
+        } else if(!event.shiftKey&&index===focusable.length-1) {
+          event.preventDefault();
+          focusable[0].focus();
+        }
+      }
+    };
+    overlay.onclick=event=>{if(event.target===overlay)finish(cancelValue);};
+    confirmButton.onclick=()=>finish(showInput?input.value:true);
+    cancelButton.onclick=()=>finish(cancelValue);
+    document.addEventListener('keydown',handleKeydown);
+    (showInput?input:confirmButton).focus();
+  });
+}
+
+function showConfirmDialog(message,options={}) {
+  return openAppDialog({message,...options});
+}
+
+function showPromptDialog(message,defaultValue='') {
+  return openAppDialog({message,title:'Escribe un nombre',showInput:true,inputValue:defaultValue,confirmLabel:'Guardar'});
+}
+
 // Tiempo relativo desde una fecha
 function timeAgo(ts) {
   const diff=Date.now()-ts;
@@ -117,10 +194,10 @@ function loadAll() {
 function savePatterns()  { save(SK.patterns, state.patterns); }
 function saveProjects()  { save(SK.projects, state.projects); }
 function saveQuotes()    { save(SK.quotes,   state.quotes); }
-function saveYarns()     { save(SK.yarns,    state.yarns); }
+function saveYarns()     { return save(SK.yarns, state.yarns); }
 function saveMaterials() { save(SK.materials, state.materials); }
 function saveUploads()   { save(SK.uploads,   state.uploadedPatterns); }
 function saveClients()   { save(SK.clients,  state.clients); }
 function saveTimers()    { save(SK.timers,   state.timers); }
-function saveColors()    { save(SK.colors,   state.customColors); }
+function saveColors()    { return save(SK.colors, state.customColors); }
 function saveSettings()  { save(SK.settings, state.settings); }

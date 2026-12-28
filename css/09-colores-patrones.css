@@ -144,12 +144,22 @@
   flex-shrink: 0;
 }
 .color-manage-add-row .form-input { flex: 1; min-width: 140px; }
+.color-manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+.color-manager-heading h3 { margin: 0; }
 .color-manage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: var(--space-2);
 }
 .color-manage-item {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -162,14 +172,21 @@
 }
 .color-manage-item .cm-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.12); flex-shrink: 0; }
 .color-manage-item .cm-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.color-manage-item .cm-edit,
 .color-manage-item .cm-remove {
-  width: 16px; height: 16px; border-radius: 50%;
-  background: rgba(0,0,0,.15); color: #fff; font-size: 9px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--color-surface); color: var(--color-text); font-size: 12px;
   display: flex; align-items: center; justify-content: center;
-  border: none; cursor: pointer; font-weight: 900; padding: 0; flex-shrink: 0;
+  border: 1px solid var(--color-border); cursor: pointer; font-weight: 900; padding: 0; flex-shrink: 0;
 }
-.color-manage-item .cm-remove:hover { background: var(--color-danger); }
-.color-manage-item.is-default .cm-remove { visibility: hidden; }
+.color-manage-item .cm-edit:hover { background: var(--color-accent); color: #fff; border-color: var(--color-accent); }
+.color-manage-item .cm-remove:hover { background: var(--color-danger); color: #fff; border-color: var(--color-danger); }
+.color-manage-item .cm-default-label {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
 
 /* ═══════════════════════════════════════════════════════════
    MÓDULO NUEVO: PATRÓN ESCRITO (guardar como PDF / TXT)

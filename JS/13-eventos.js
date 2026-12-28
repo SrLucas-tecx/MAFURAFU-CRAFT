@@ -6,6 +6,7 @@
 function initEvents() {
 
   setupPatternToolbars();
+  initColorAddDialog();
 
   // Navegación sidebar
   document.querySelectorAll('.nav-item[data-page]').forEach(b=>{
@@ -64,7 +65,12 @@ function initEvents() {
   document.querySelectorAll('.modal-overlay').forEach(m=>{
     m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllModals();});
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const open=[...document.querySelectorAll('.modal-overlay.open')];
+    const top=open[open.length-1];
+    if(top&&!top.classList.contains('app-dialog-overlay'))closeModal(top.id);
+  });
 
   // GUARDAR TUTORIAL
   document.getElementById('save-tutorial-btn')?.addEventListener('click',()=>{
@@ -170,16 +176,32 @@ function initEvents() {
     if(!nombre){showToast('⚠️ El nombre es obligatorio','error');return;}
     const yarnWidget=window._yarnColorWidget;
     if(!yarnWidget?.currentSelected){showToast('⚠️ Elige un color','error');return;}
-    state.yarns.unshift({
-      id:uid('y'),nombre,
-      color:yarnWidget.currentSelected.name,
-      colorHex:yarnWidget.currentSelected.hex,
+    const selectedColor=yarnWidget.currentSelected;
+    if(!ensureColorExists(selectedColor.name,selectedColor.hex))return;
+    const globalColor=allColors().find(color=>color.name.toLowerCase()===selectedColor.name.toLowerCase());
+    if(!globalColor){showToast('⚠️ No se pudo registrar el color','error');return;}
+    const values={
+      nombre,
+      color:globalColor.name,
+      colorHex:globalColor.hex,
       gramaje:Number(document.getElementById('y-gramaje').value||100),
       cantidad:Number(document.getElementById('y-cantidad').value||1),
       level:state.ui.yarnLevel
-    });
-    saveYarns();renderYarns();closeModal('modal-estambre');
-    showToast('✅ Estambre guardado','success');
+    };
+    const editId=document.getElementById('y-edit-id').value;
+    if(editId) {
+      const yarn=state.yarns.find(item=>item.id===editId);
+      if(!yarn){showToast('⚠️ No se encontró el estambre para editar','error');return;}
+      const previousYarn={...yarn};
+      Object.assign(yarn,values);
+      if(!saveYarns()){Object.assign(yarn,previousYarn);return;}
+    } else {
+      const yarn={id:uid('y'),...values};
+      state.yarns.unshift(yarn);
+      if(!saveYarns()){state.yarns=state.yarns.filter(item=>item!==yarn);return;}
+    }
+    renderYarns();closeModal('modal-estambre');
+    showToast(editId?'✅ Estambre actualizado':'✅ Estambre guardado','success');
   });
 
   // GUARDAR CLIENTE
@@ -229,12 +251,7 @@ function initEvents() {
     calcQuote();
   });
   document.getElementById('q-add-insumo-btn')?.addEventListener('click',()=>addInsumoRow());
-  document.getElementById('save-quote-btn')?.addEventListener('click',()=>{
-    const res=calcQuote();
-    const titulo=prompt('Nombre para esta cotización (opcional):','')||'Cotización';
-    state.quotes.unshift({id:uid('q'),titulo,...res,fecha:Date.now()});
-    saveQuotes();renderQuotes();showToast('✅ Cotización guardada','success');
-  });
+  document.getElementById('save-quote-btn')?.addEventListener('click',()=>saveActiveQuote());
 
   // MODO OSCURO
   document.getElementById('dark-mode-btn')?.addEventListener('click',toggleDarkMode);

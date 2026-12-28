@@ -67,22 +67,22 @@ function stopTimer(id) {
   saveTimers(); renderTimers();
 }
 
-function renameTimer(id) {
+async function renameTimer(id) {
   const timer=state.timers.find(x=>x.id===id);
   if(!timer)return;
-  const name=prompt('Nuevo nombre del cronómetro:',timer.name)?.trim();
+  const name=(await showPromptDialog('Nuevo nombre del cronómetro:',timer.name))?.trim();
   if(!name||name===timer.name)return;
   timer.name=name; saveTimers(); renderTimers();
 }
 
-function deleteTimer(id) {
+async function deleteTimer(id) {
   const timer=state.timers.find(x=>x.id===id);
-  if(!timer||!confirm(`¿Eliminar el cronómetro "${timer.name}"?`))return;
+  if(!timer||!await showConfirmDialog(`¿Eliminar el cronómetro "${timer.name}"?`))return;
   state.timers=state.timers.filter(x=>x.id!==id); saveTimers(); renderTimers();
 }
 
-function addTimer() {
-  const name=prompt('Nombre del cronómetro:','Nuevo cronómetro')?.trim();
+async function addTimer() {
+  const name=(await showPromptDialog('Nombre del cronómetro:','Nuevo cronómetro'))?.trim();
   if(!name)return;
   state.timers.unshift({id:uid('timer'),name,elapsedSeconds:0,running:false,startedAt:null});
   saveTimers(); renderTimers(); showToast('✅ Cronómetro agregado','success');

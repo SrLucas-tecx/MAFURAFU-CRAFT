@@ -35,9 +35,9 @@ function renderClients() {
     </div>`;
   }).join('');
 
-  grid.querySelectorAll('.btn-del-client').forEach(b=>b.addEventListener('click',()=>{
+  grid.querySelectorAll('.btn-del-client').forEach(b=>b.addEventListener('click',async()=>{
     const cl=state.clients.find(x=>x.id===b.dataset.id);
-    if(!cl||!confirm(`¿Eliminar cliente "${cl.nombre}"?`))return;
+    if(!cl||!await showConfirmDialog(`¿Eliminar cliente "${cl.nombre}"?`))return;
     state.clients=state.clients.filter(x=>x.id!==b.dataset.id);
     saveClients(); renderClients(); showToast('🗑 Cliente eliminado');
   }));

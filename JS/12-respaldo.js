@@ -27,10 +27,13 @@ function exportBackupSection(section) {
 
 function importFile(file) {
   const reader=new FileReader();
-  reader.onload=ev=>{
+  reader.onload=async ev=>{
     try {
       const d=JSON.parse(ev.target.result);
-      const merge=confirm('¿Fusionar con los datos actuales?\n• Aceptar = fusionar\n• Cancelar = reemplazar todo');
+      const merge=await showConfirmDialog('¿Fusionar con los datos actuales?\n• Fusionar = conservar y añadir datos\n• Reemplazar = sustituir los datos actuales',{
+        confirmLabel:'Fusionar',
+        cancelLabel:'Reemplazar',
+      });
       if(merge) {
         const addNew=(arr,existing)=>{
           const ids=new Set(existing.map(x=>x.id));

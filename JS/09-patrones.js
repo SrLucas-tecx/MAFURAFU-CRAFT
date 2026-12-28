@@ -34,10 +34,10 @@ function renderUploadedFiles() {
     </div>`).join('');
 
   grid.querySelectorAll('.uf-del').forEach(b=>{
-    b.addEventListener('click',()=>{
+    b.addEventListener('click',async()=>{
       const f=state.uploadedPatterns.find(x=>x.id===b.dataset.fid);
       if(!f)return;
-      if(!confirm(`¿Eliminar "${f.name}"?`))return;
+      if(!await showConfirmDialog(`¿Eliminar "${f.name}"?`))return;
       state.uploadedPatterns=state.uploadedPatterns.filter(x=>x.id!==b.dataset.fid);
       saveUploads(); renderUploadedFiles();
     });
