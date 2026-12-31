@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/12-arcoiris.css"/>
   <link rel="stylesheet" href="css/13-pestanas.css"/>
   <link rel="stylesheet" href="css/14-remate.css"/>
+  <link rel="stylesheet" href="css/15-crochet3d.css"/>
   <!-- Librerías para importar y exportar patrones escritos -->
   <script>
     window.pdfjsReady = import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
@@ -69,6 +70,10 @@
         <button class="nav-item" data-page="crear-patrones">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
         Crear patrones
+      </button>
+        <button class="nav-item" data-page="crochet3d">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+        Diseño 3D
       </button>
       </div></details>
       <details class="nav-group" name="menu"><summary>Negocio</summary><div class="nav-drop">
@@ -427,6 +432,32 @@
             <button type="button" class="btn-primary" id="cp-save-btn">Guardar patrón</button>
             <button type="button" class="btn-export-txt" id="cp-export-txt-btn">📝 Guardar como TXT</button>
             <button type="button" class="btn-export-pdf" id="cp-export-pdf-btn">📄 Guardar como PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PÁGINA: DISEÑO 3D ═══ -->
+      <section class="page-section" id="page-crochet3d">
+        <div class="section-header"><h2 class="section-title">🧶 Diseño 3D</h2></div>
+        <div class="c3d-layout">
+          <div>
+            <div class="c3d-barra">
+              <select class="form-select" id="c3d-idioma" aria-label="Notación">
+                <option value="es">Español (pb, aum, dism)</option>
+                <option value="us">Inglés US (sc, inc, dec)</option>
+                <option value="uk">Inglés UK (dc, inc, dec)</option>
+              </select>
+              <button type="button" class="btn-secondary" id="c3d-ejemplo">Cargar ejemplo</button>
+            </div>
+            <textarea class="form-textarea c3d-texto" id="c3d-texto" aria-label="Patrón, una vuelta por línea" placeholder="Una vuelta por línea:&#10;6 pb en am&#10;6 aum&#10;(1 pb, 1 aum) x6" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <p class="c3d-estado" id="c3d-estado" aria-live="polite"></p>
+            <ul class="c3d-errores" id="c3d-errores"></ul>
+            <table class="c3d-tabla">
+              <thead><tr><th>Vuelta</th><th>Puntos</th><th>Estado</th></tr></thead>
+              <tbody id="c3d-vueltas"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -1078,5 +1109,7 @@
 <script src="JS/17-barra.js"></script>
 <script src="JS/18-paletas.js"></script>
 <script src="JS/19-pestanas.js"></script>
+<script src="JS/crochet3d/parser.js"></script>
+<script src="JS/crochet3d/editor.js"></script>
 </body>
 </html>

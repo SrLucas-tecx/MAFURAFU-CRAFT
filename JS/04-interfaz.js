@@ -187,7 +187,10 @@ function navigateTo(page) {
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.id===`page-${page}`));
 
-  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',cronometros:'Cronómetros',personalizar:'Personalizar'};
+  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',cronometros:'Cronómetros',personalizar:'Personalizar',crochet3d:'Diseño 3D'};
+  // Diseño 3D no usa el botón flotante
+  const fab=document.getElementById('fab-btn');
+  if(fab) fab.hidden=page==='crochet3d';
   const el=document.getElementById('header-page-title');
   if(el) el.textContent=titles[page]||page;
 
@@ -196,7 +199,7 @@ function navigateTo(page) {
 
   // Actualizar búsqueda placeholder
   const si=document.getElementById('search-input');
-  if(si) si.placeholder={tutoriales:'Buscar tutoriales…',proyectos:'Buscar proyectos…',cotizaciones:'Buscar cotizaciones…',estambres:'Buscar estambres…',materiales:'Buscar materiales…','patrones-subidos':'Buscar archivos…',clientes:'Buscar clientes…',cronometros:'Buscar cronómetros…',personalizar:''}[page]||'Buscar…';
+  if(si) si.placeholder={tutoriales:'Buscar tutoriales…',proyectos:'Buscar proyectos…',cotizaciones:'Buscar cotizaciones…',estambres:'Buscar estambres…',materiales:'Buscar materiales…','patrones-subidos':'Buscar archivos…',clientes:'Buscar clientes…',cronometros:'Buscar cronómetros…',personalizar:'',crochet3d:''}[page]||'Buscar…';
 
   renderCurrentPage();
 }

@@ -1,0 +1,14 @@
+/* DISEÑO 3D */
+.c3d-layout { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: var(--space-6); max-width: 1000px; }
+.c3d-barra { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.c3d-barra .form-select { width: auto; flex: 1; }
+.c3d-texto { min-height: 340px; line-height: 1.8; }
+.c3d-estado { font-weight: 800; margin-bottom: var(--space-2); }
+.c3d-estado.bien { color: var(--color-success); }
+body.dark .c3d-estado.bien { color: #5fd89a; }
+.c3d-estado.mal, .c3d-errores, .c3d-tabla tr.mal { color: var(--color-danger); }
+.c3d-errores { padding-left: var(--space-5); margin-bottom: var(--space-3); font-size: var(--fs-sm); }
+.c3d-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.c3d-tabla th, .c3d-tabla td { padding: var(--space-1) var(--space-2); text-align: left; border-bottom: 1px solid var(--color-border); }
+@media (max-width: 720px) { .c3d-layout { grid-template-columns: minmax(0,1fr); } }
+.fab[hidden] { display: none; }

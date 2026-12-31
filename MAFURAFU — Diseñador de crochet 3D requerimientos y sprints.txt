@@ -1,0 +1,153 @@
+MAFURAFU — Diseñador de crochet 3D: requerimientos y sprints
+
+Plan preparado con Claude · 31 de diciembre de 2026
+
+Decisión principal
+
+Se construye dentro de la web actual, como un módulo aislado, con JavaScript sin framework y Three.js. No hace falta React, base de datos ni servidor nuevo para la primera versión.
+
+La clave para que sea ligero es calcular la forma con geometría en lugar de simular física todo el tiempo:
+
+- Cada vuelta es un anillo. Su radio sale del número de puntos: radio = puntos × ancho_punto / (2π).
+- La altura entre vueltas sale de cuánto cambia el radio: subida = √(alto_punto² − Δradio²), con un mínimo de 0 cuando la pieza queda plana.
+- Todos los puntos comparten una sola geometría de pocos triángulos (InstancedMesh).
+- Se dibuja solo cuando algo cambia o se mueve la cámara.
+- La física es un ajuste opcional que corre una vez, en un Web Worker, y se congela.
+
+Ajustes al documento de Gemini
+
+| Lo que proponía | Cambio | Motivo |
+| React o Next, TypeScript y Zustand | JavaScript por módulos | La web ya está hecha así y no hay que reescribirla |
+| Resortes como base del volumen | Geometría primero, resortes después | Mucho más barato y predecible |
+| 60 FPS con 5,000 puntos | Mínimo 30 FPS, ideal 60 | Es la meta que necesitas |
+| Voxelizar el STL u OBJ | Cortar en capas y medir el contorno | puntos = contorno / ancho_punto |
+| Sin deformaciones | Vista aproximada | Ninguna simulación garantiza cómo quedará la pieza tejida |
+| Cuentas y nube | Fuera de esta versión | La web guarda todo en el navegador |
+| US y UK como equivalentes | Selector ES, US o UK | dc es punto alto en US, pero punto bajo en UK |
+
+Requerimientos funcionales
+
+| ID | Requerimiento | Sprint |
+| RF-01 | Leer anillo mágico, pb, aum, dism, mpa, pa, cad y pd en español, inglés US e inglés UK | 1 (pb, aum, dism), 4 (resto) |
+| RF-02 | Editor por texto y por bloques clicables o arrastrables | 1 (texto), 4 (bloques) |
+| RF-03 | Validar que cada vuelta consuma los puntos de la anterior y avisar dónde está el error | 1 |
+| RF-04 | Varias piezas por proyecto, con mover y rotar | 4 |
+| RF-05 | Grafo de puntos con vecinos laterales y punto base | 3 |
+| RF-06 | Ajuste de volumen con resortes | 5 |
+| RF-07 | Mapa de calor de tensión estimada | 5 |
+| RF-08 | Color por vuelta y por punto, grosor de hilo, ojos y botones | 3 (vuelta, grosor), 4 (resto) |
+| RF-09 | Girar, zoom, paneo, vista de alambre y deslizador por vuelta | 3 |
+| RF-10 | Cargar archivos STL y OBJ | 6 |
+| RF-11 | Simplificar la malla importada | 6 |
+| RF-12 | Convertir las capas en vueltas | 6 |
+| RF-13 | Exportar patrón en PDF, TXT y JSON, con puntos y materiales | 2 |
+| RF-14 | Exportar modelo en GLB u OBJ | 4 |
+| RF-15 | Guardar en el navegador sin registro | 2 |
+| RF-15b | Guardar en la nube con cuentas | Después |
+
+Requerimientos de integración con MAFURAFU
+
+| ID | Requerimiento | Sprint |
+| RI-01 | Entrada “Diseño 3D” en la navegación | 0 |
+| RI-02 | Cargar Three.js solo al abrir esa sección | 3 |
+| RI-03 | Usar los colores de estambre ya registrados | 3 |
+| RI-04 | Enviar metros y horas estimados al cotizador | 2 |
+| RI-05 | Incluir los diseños 3D en el respaldo JSON | 2 |
+| RI-06 | Guardar los diseños en IndexedDB, porque localStorage se llena pronto | 2 |
+
+Requerimientos no funcionales
+
+| ID | Requerimiento | Meta |
+| RNF-01 | Fluidez al girar | 30 FPS o más en tu celular con 5,000 puntos |
+| RNF-02 | Peso de cada punto | 40 triángulos o menos, sin texturas al inicio |
+| RNF-03 | Resolución de pantalla | pixelRatio limitado a 1.5 |
+| RNF-04 | Cálculos pesados | En Web Workers |
+| RNF-05 | Compatibilidad | Chrome, Edge, Firefox y Safari con WebGL 2 |
+| RNF-06 | Usabilidad | Adaptable a celular, tema claro y oscuro, Ctrl+Z |
+
+Cómo se integra
+
+js/crochet3d/
+  parser.js       texto a vueltas y validación
+  almacen.js      IndexedDB y exportaciones
+  geometria.js    vueltas a posiciones de puntos
+  visor.js        Three.js y cámara
+  bloques.js      editor visual
+  fisica.worker.js
+  importar.worker.js
+css/11-crochet3d.css
+
+Se tocan pocos archivos existentes: index.html (botón y sección), 04-interfaz.js (título y carga de la sección), 13-eventos.js (botón +), 12-respaldo.js (respaldo) y 01-config.js (colores y ajustes ya disponibles). app.js y styles.css parecen copias antiguas que index.html no carga, así que no se editan.
+
+Los módulos y Workers no funcionan abriendo index.html con doble clic. Hay que usar un servidor local, por ejemplo python -m http.server 8000, y entrar a http://localhost:8000.
+
+Sprints, del más ligero al más pesado
+
+Estos sprints son aparte de los de interfaz que ya tenías. Conviene terminar primero la barra superior, para agregar el botón una sola vez.
+
+Sprint 0 · Semilla (muy ligero)
+
+- Crear la sección vacía y el botón “Diseño 3D”.
+- Crear la carpeta del módulo y probar con servidor local.
+
+Listo cuando: se entra a la sección y el resto de la web funciona igual.
+
+Sprint 1 · Contador (ligero)
+
+- Editor de texto vuelta por vuelta.
+- Parser de am, pb, aum, dism, repeticiones y rangos.
+- Conteo y errores en tiempo real.
+
+Listo cuando: la bola de prueba da 6, 12, 18, 24, 24 (vueltas 5 a 8), 18, 12, 6.
+
+Sprint 2 · Cuaderno (ligero)
+
+- Guardar, abrir y borrar proyectos.
+- Exportar PDF, TXT y JSON.
+- Estimar estambre y tiempo, y mandarlos al cotizador.
+- Agregar los diseños al respaldo.
+
+Listo cuando: un diseño sobrevive a recargar, exportar e importar. Aquí ya es útil aunque no tenga 3D.
+
+Sprint 3 · Ovillo 3D (medio)
+
+- Generar las posiciones con geometría.
+- Visor con puntos instanciados, cámara, alambre y deslizador de vueltas.
+- Color por vuelta, grosor y contador de FPS.
+
+Listo cuando: la bola se ve como bola y cumple RNF-01. Si no lo cumple, se simplifica el punto antes de seguir.
+
+Sprint 4 · Ensamble (medio)
+
+- Editor de bloques sincronizado con el texto.
+- Varias piezas, ojos, botones y color por punto.
+- Resto de puntos (mpa, pa, cad, pd).
+- Exportar GLB u OBJ.
+
+Listo cuando: se puede armar un muñeco con cabeza, cuerpo y extremidades.
+
+Sprint 5 · Tensión (pesado)
+
+- Relajación con resortes en un Worker, con número fijo de pasos.
+- Mapa de calor como estimación.
+- Optimización: menos detalle al girar y liberar memoria al cambiar de pieza.
+
+Listo cuando: la interfaz no se congela al calcular y se mantienen los 30 FPS.
+
+Sprint 6 · Escultor (muy pesado)
+
+- Cargar STL y OBJ con límite de tamaño.
+- Elegir el eje vertical y cortar en capas.
+- Convertir cada contorno en puntos, repartir aumentos y disminuciones.
+- Permitir corregir el resultado a mano.
+
+Alcance inicial: formas parecidas a esferas, conos y cilindros. Un modelo con brazos o ramas se importa por piezas separadas.
+
+Listo cuando: una esfera y un cono importados generan patrones válidos según el parser.
+
+Riesgos
+
+| Riesgo | Qué hacer |
+| El modelo se ve distinto a la pieza real | Tejer la bola de prueba y ajustar ancho y alto del punto |
+| Celulares lentos | Medir FPS desde el Sprint 3 y ofrecer modo ligero |
+| La importación crece demasiado | Dejarla al final, porque nada depende de ella |
