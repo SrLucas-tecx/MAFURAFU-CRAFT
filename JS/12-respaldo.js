@@ -3,8 +3,11 @@
 /* ═══════════════════════════════════════════════════════════
    MÓDULO: EXPORTAR / IMPORTAR
 ═══════════════════════════════════════════════════════════ */
-function exportAll() {
-  const data={version:2,exportedAt:new Date().toISOString(),patterns:state.patterns,projects:state.projects,quotes:state.quotes,yarns:state.yarns,materials:state.materials,uploadedPatterns:state.uploadedPatterns,clients:state.clients,timers:state.timers,customColors:state.customColors,customTags,settings:state.settings};
+async function exportAll() {
+  let disenos3d;
+  try { disenos3d=await C3DB.todos(); }
+  catch(e) { showToast('❌ No se pudieron leer los diseños 3D; no se exportó el respaldo','error'); return; }
+  const data={disenos3d,version:2,exportedAt:new Date().toISOString(),patterns:state.patterns,projects:state.projects,quotes:state.quotes,yarns:state.yarns,materials:state.materials,uploadedPatterns:state.uploadedPatterns,clients:state.clients,timers:state.timers,customColors:state.customColors,customTags,settings:state.settings};
   downloadBackup(data,'MAFURAFU-backup');
   closeBackupMenu(); showToast('📦 Backup completo exportado','success');
 }
@@ -62,6 +65,7 @@ function importFile(file) {
         if(Array.isArray(d.customTags)) customTags=d.customTags;
         if(d.settings) state.settings={...state.settings,...d.settings};
       }
+      if(Array.isArray(d.disenos3d)) await C3DB.importar(d.disenos3d,merge);
       savePatterns();saveProjects();saveQuotes();saveYarns();saveMaterials();saveUploads();saveClients();saveTimers();saveColors();saveSettings();
       localStorage.setItem('mafurafu_custom_tags',JSON.stringify(customTags));
       renderSharedCategories();

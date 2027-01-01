@@ -442,6 +442,11 @@
         <div class="c3d-layout">
           <div>
             <div class="c3d-barra">
+              <input class="form-input" id="c3d-nombre" maxlength="60" placeholder="Nombre del diseño" aria-label="Nombre del diseño"/>
+              <button type="button" class="btn-primary" id="c3d-guardar">Guardar</button>
+              <button type="button" class="btn-secondary" id="c3d-nuevo">Nuevo</button>
+            </div>
+            <div class="c3d-barra">
               <select class="form-select" id="c3d-idioma" aria-label="Notación">
                 <option value="es">Español (pb, aum, dism)</option>
                 <option value="us">Inglés US (sc, inc, dec)</option>
@@ -458,6 +463,27 @@
               <thead><tr><th>Vuelta</th><th>Puntos</th><th>Estado</th></tr></thead>
               <tbody id="c3d-vueltas"></tbody>
             </table>
+          </div>
+        </div>
+        <div class="c3d-cuaderno">
+          <div>
+            <h3>Mis diseños</h3>
+            <ul class="c3d-lista" id="c3d-lista"></ul>
+            <div class="written-pattern-actions">
+              <button type="button" class="btn-export-pdf" id="c3d-pdf">Guardar como PDF</button>
+              <button type="button" class="btn-export-txt" id="c3d-txt">Guardar como TXT</button>
+              <button type="button" class="btn-export-txt" id="c3d-json">Guardar como JSON</button>
+            </div>
+          </div>
+          <div>
+            <h3>Estambre y tiempo</h3>
+            <div class="c3d-medidas">
+              <label for="c3d-cm">Estambre por punto (cm)</label><input class="form-input" type="number" id="c3d-cm" min="0" step="0.5"/>
+              <label for="c3d-seg">Segundos por punto</label><input class="form-input" type="number" id="c3d-seg" min="0" step="1"/>
+              <label for="c3d-rend">Metros por cada 100 g</label><input class="form-input" type="number" id="c3d-rend" min="0" step="10"/>
+            </div>
+            <p><strong id="c3d-estimado"></strong></p>
+            <button type="button" class="btn-primary" id="c3d-cotizar">Enviar al cotizador</button>
           </div>
         </div>
       </section>
@@ -1111,5 +1137,7 @@
 <script src="JS/19-pestanas.js"></script>
 <script src="JS/crochet3d/parser.js"></script>
 <script src="JS/crochet3d/editor.js"></script>
+<script src="JS/crochet3d/almacen.js"></script>
+<script src="JS/crochet3d/cuaderno.js"></script>
 </body>
 </html>
