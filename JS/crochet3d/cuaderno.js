@@ -15,7 +15,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   const titulo=()=>nombre.value.trim()||'Diseño sin nombre';
   const recordar=()=>save(ACTUAL,{id:actual,nombre:nombre.value});
-  const analisis=()=>C3D.analizar(area.value,idioma.value);
+  const analisis=()=>{
+    const partes=C3DP.todas().map(p=>({nombre:p.nombre,texto:p.texto,...C3D.analizar(p.texto,idioma.value)}));
+    return{partes,vueltas:partes.flatMap(p=>p.vueltas),errores:partes.flatMap(p=>p.errores),total:partes.reduce((s,p)=>s+p.total,0)};
+  };
+  const hayPatron=()=>C3DP.todas().some(p=>p.texto.trim());
+  const diseno=()=>{const d=C3DP.datos();return{id:actual||uid('c3d'),nombre:titulo(),texto:d.piezas[0].texto,idioma:idioma.value,...d,fecha:Date.now()};};
   const fallo=e=>{console.error(e);showToast('No se pudo usar el almacenamiento de diseños','error');};
 
   function estimar(){
@@ -40,23 +45,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   // ¿hay algo escrito que no esté guardado?
   const sinGuardar=()=>{
     const d=lista.find(x=>x.id===actual);
-    return d?d.texto!==area.value||d.nombre!==titulo()||d.idioma!==idioma.value||JSON.stringify(C3DVista.limpiar(d.vista))!==JSON.stringify(C3DVista.leer()):!!area.value.trim();
+    return d?d.nombre!==titulo()||d.idioma!==idioma.value||C3DP.firma(d)!==C3DP.firma():hayPatron();
   };
   const descartar=async()=>!sinGuardar()||showConfirmDialog('Hay cambios sin guardar. ¿Descartarlos?');
 
   function cargar(d){
     actual=d?.id||null;
     nombre.value=d?.nombre||'';
-    area.value=d?.texto||'';
     if(d)idioma.value=d.idioma;
-    C3DVista.poner(d?.vista);
-    area.dispatchEvent(new Event('input'));
+    C3DP.cargar(d);
     recordar(); pintarLista();
   }
 
   $('c3d-guardar').addEventListener('click',async()=>{
-    if(!area.value.trim())return showToast('Escribe el patrón primero','error');
-    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,vista:C3DVista.leer(),fecha:Date.now()};
+    if(!hayPatron())return showToast('Escribe el patrón primero','error');
+    const d=diseno();
     try{await C3DB.guardar(d);}catch(e){return fallo(e);}
     actual=d.id; nombre.value=d.nombre; recordar(); await pintarLista();
     showToast('Diseño guardado','success');
@@ -73,15 +76,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 
   function documento(){
-    const {vueltas,errores}=analisis(), e=estimar();
-    return[area.value.trim(),'',
-      'Conteo por vuelta',...vueltas.map(v=>`Vuelta ${v.n}: ${v.puntos} puntos`),'',
+    const {partes,errores}=analisis(), e=estimar();
+    return[...partes.flatMap(p=>[p.nombre,p.texto.trim(),'Conteo por vuelta',...p.vueltas.map(v=>`Vuelta ${v.n}: ${v.puntos} puntos`),'']),
       `Total: ${e.total} puntos`,
       `Estambre estimado: ${e.metros.toFixed(1)} m (${e.gramos.toFixed(0)} g)`,
       `Tiempo estimado: ${Math.round(e.horas*60)} min`,
-      ...(errores.length?['',`Aviso: el patrón tiene ${errores.length} error(es) de conteo`]:[])].join('\n');
+      ...(errores.length?['',`Aviso: hay ${errores.length} error(es) de conteo`]:[])].join('\n');
   }
-  const hayTexto=()=>area.value.trim()?true:(showToast('Escribe el patrón primero','error'),false);
+  const hayTexto=()=>hayPatron()?true:(showToast('Escribe el patrón primero','error'),false);
   $('c3d-txt').addEventListener('click',()=>{if(hayTexto())exportPatternAsTXT(titulo(),documento());});
   $('c3d-pdf').addEventListener('click',()=>{
     // la fuente del PDF no tiene flechas
@@ -89,7 +91,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   $('c3d-json').addEventListener('click',()=>{
     if(!hayTexto())return;
-    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,vista:C3DVista.leer(),fecha:Date.now()};
+    const d=diseno();
     downloadBackup({disenos3d:[d]},`MAFURAFU-${safeFileName(d.nombre)}`);
   });
 
@@ -104,7 +106,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     showToast('Falta el precio del ovillo');
   });
 
-  area.addEventListener('input',pintarEstimado);
+  document.addEventListener('c3d:piezas',pintarEstimado);
   idioma.addEventListener('change',pintarEstimado);
   nombre.addEventListener('input',recordar);
   campos.forEach(id=>$(id).addEventListener('input',()=>{

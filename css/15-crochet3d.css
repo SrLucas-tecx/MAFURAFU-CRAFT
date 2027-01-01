@@ -26,3 +26,9 @@ body.dark .c3d-estado.bien { color: #5fd89a; }
 .c3d-controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); font-size: var(--fs-sm); }
 .c3d-controles .form-select { width: auto; }
 .c3d-controles .c3d-largo { flex: 1; min-width: 160px; }
+.c3d-det { margin-bottom: var(--space-3); }
+.c3d-det summary { cursor: pointer; font-weight: 800; }
+.c3d-bloques { list-style: none; max-height: 300px; overflow-y: auto; margin: var(--space-2) 0; }
+.c3d-bloques li { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-1); }
+.c3d-bloques b { min-width: 2ch; }
+.c3d-num { width: 80px; }

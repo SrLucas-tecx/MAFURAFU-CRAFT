@@ -1,32 +1,20 @@
 'use strict';
 
 /* Diseño 3D · Sprint 3: visor con Three.js (se descarga solo al abrir la sección) */
-const C3DVista=(()=>{
+(()=>{
   const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-  const KEY='mafurafu_c3d_vista';
-  const INICIAL={base:'#9b6dff',colores:{},grosor:1,relleno:.8};
-  const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h);
-  function limpiar(v){
-    const o={...INICIAL,colores:{}};
-    if(!v)return o;
-    if(hexOk(v.base))o.base=v.base;
-    Object.entries(v.colores||{}).forEach(([n,h])=>{if(hexOk(h))o.colores[n]=h;});
-    o.grosor=Math.min(1.5,Math.max(.6,Number(v.grosor)||1));
-    o.relleno=Math.min(1,Math.max(0,Number(v.relleno??.8)));
-    return o;
-  }
-  let vista=limpiar(null), redibujar=()=>{}, sincronizar=()=>{};
+  let exportar=()=>{};
 
   document.addEventListener('DOMContentLoaded',()=>{
     const $=id=>document.getElementById(id);
     const caja=$('c3d-visor'); if(!caja)return;
     const area=$('c3d-texto'), idioma=$('c3d-idioma'), desliza=$('c3d-desliza');
     const grosor=$('c3d-grosor'), relleno=$('c3d-relleno'), aviso=$('c3d-aviso');
-    vista=limpiar(load(KEY,null));
 
-    let T, renderer, scene, camara, geo, mat, malla, modelo, cargando=false, pendiente=false;
+    let T, renderer, scene, camara, geo, mat, ojo, boton, negro, cafe, grupos=[], modelo, cargando=false, pendiente=false;
     const cam={giro:.6,alto:1.25,zoom:1,px:0,py:0};
     let ultimoTotal=0;
+    const activo=()=>grupos[C3DP.indice()];
 
     function pintarVista(){
       if(pendiente||!renderer)return;
@@ -44,45 +32,111 @@ const C3DVista=(()=>{
       renderer.render(scene,camara);
     }
 
-    // muestra las vueltas hasta la que marca el deslizador
+    // el deslizador recorta solo la pieza activa
     function recortar(){
-      const v=Number(desliza.value);
-      if(malla)malla.count=v?modelo.hasta[v-1]:0;
+      const v=Number(desliza.value), g=activo();
+      if(g?.malla){
+        g.malla.count=v?g.modelo.hasta[v-1]:0;
+        g.acc.forEach(a=>a.visible=a.userData.v<=v);
+      }
       $('c3d-vuelta').textContent=v?`Vuelta ${v} de ${desliza.max}`:'Sin vueltas';
       pintarVista();
     }
     function colorear(){
-      if(!malla)return;
       const c=new T.Color();
-      modelo.lista.forEach((p,i)=>malla.setColorAt(i,c.set(vista.colores[p.vuelta]||vista.base)));
-      malla.instanceColor.needsUpdate=true;
+      C3DP.todas().forEach((p,j)=>{
+        const g=grupos[j]; if(!g?.malla)return;
+        g.modelo.lista.forEach((q,n)=>g.malla.setColorAt(n,c.set(p.puntos[`${q.vuelta}:${q.k}`]||p.colores[q.vuelta]||p.base)));
+        g.malla.instanceColor.needsUpdate=true;
+      });
       pintarVista();
     }
     function construir(){
       if(!renderer)return;
       const alFinal=desliza.value===desliza.max;
-      modelo=C3DG.puntos(C3D.analizar(area.value,idioma.value).vueltas,vista.relleno);
-      if(malla){scene.remove(malla);malla.dispose();malla=null;}
-      const n=modelo.lista.length;
-      if(n){
-        malla=new T.InstancedMesh(geo,mat,n);
+      const {grosor:gr,relleno:re}=C3DP.ajustes();
+      grupos.forEach(g=>{scene.remove(g.grupo);g.malla?.dispose();});
+      let libres=20000, recortado=false, maxR=1, maxY=1;
+      grupos=C3DP.todas().map(p=>{
+        const m3=C3DG.puntos(C3D.analizar(p.texto,idioma.value).vueltas,re);
+        const n=Math.min(libres,m3.lista.length); libres-=n;
+        recortado=recortado||m3.recortado||n<m3.lista.length;
+        const grupo=new T.Group(), acc=[]; let malla=null;
+        grupo.position.fromArray(p.pos);
+        grupo.rotation.set(...p.rot.map(a=>a*Math.PI/180));
         const m=new T.Matrix4(), t=new T.Vector3(), u=new T.Vector3(), f=new T.Vector3();
-        modelo.lista.forEach((p,i)=>{
-          const c=Math.cos(p.a), s=Math.sin(p.a);
-          t.set(s,0,-c); u.set(p.dr*c,p.dy,p.dr*s); f.crossVectors(t,u);
-          m.makeBasis(t,u,f).scale(new T.Vector3(1,vista.grosor,vista.grosor)).setPosition(p.x,p.y,p.z);
-          malla.setMatrixAt(i,m);
-        });
-        // los puntos se ven aunque la caja inicial quede fuera de cámara
-        malla.frustumCulled=false;
-        scene.add(malla);
-      }
-      desliza.max=modelo.hasta.length;
-      if(alFinal||n!==ultimoTotal)desliza.value=modelo.hasta.length;
+        if(n){
+          malla=new T.InstancedMesh(geo,mat,n); malla.frustumCulled=false;
+          m3.lista.slice(0,n).forEach((q,idx)=>{
+            const c=Math.cos(q.a), s=Math.sin(q.a);
+            t.set(s,0,-c); u.set(q.dr*c,q.dy,q.dr*s); f.crossVectors(t,u);
+            m.makeBasis(t,u,f).scale(new T.Vector3(1,q.h*gr,gr)).setPosition(q.x,q.y,q.z);
+            malla.setMatrixAt(idx,m);
+            p.acc.filter(a=>a.v===q.vuelta&&a.k===q.k).forEach(a=>{
+              const o=new T.Mesh(a.tipo==='ojo'?ojo:boton,a.tipo==='ojo'?negro:cafe);
+              t.set(c*q.dy,-q.dr,s*q.dy); // normal hacia fuera
+              o.position.set(q.x,q.y,q.z).addScaledVector(t,.6*gr);
+              o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t);
+              o.userData.v=a.v; acc.push(o); grupo.add(o);
+            });
+          });
+          grupo.add(malla);
+        }
+        scene.add(grupo);
+        maxR=Math.max(maxR,Math.hypot(p.pos[0],p.pos[2])+m3.radio);
+        maxY=Math.max(maxY,p.pos[1]+m3.alto);
+        return{grupo,malla,modelo:m3,acc};
+      });
+      modelo={radio:maxR,alto:maxY};
+      const act=activo(), total=act.modelo.hasta.length, n=act.modelo.lista.length;
+      desliza.max=total;
+      if(alFinal||n!==ultimoTotal)desliza.value=total;
       ultimoTotal=n;
-      aviso.textContent=modelo.recortado?'Se muestran solo los primeros 20,000 puntos.':n?'':'Escribe un patrón para verlo en 3D.';
+      aviso.textContent=recortado?'Se muestran solo los primeros 20,000 puntos.':libres<20000?'':'Escribe un patrón para verlo en 3D.';
       colorear(); recortar();
     }
+
+    // toque sin arrastrar: usa la herramienta elegida sobre la pieza activa
+    function tocar(e){
+      const h=$('c3d-herramienta').value, g=activo();
+      if(h==='camara'||!g?.malla)return;
+      const r=renderer.domElement.getBoundingClientRect(), rayo=new T.Raycaster();
+      rayo.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camara);
+      scene.updateMatrixWorld();
+      const hit=rayo.intersectObject(g.malla)[0]; if(!hit)return;
+      const q=g.modelo.lista[hit.instanceId], p=C3DP.activa();
+      if(h==='pintar')p.puntos[`${q.vuelta}:${q.k}`]=color;
+      else{
+        p.acc=p.acc.filter(a=>a.v!==q.vuelta||a.k!==q.k);
+        if(h!=='quitar')p.acc.push({v:q.vuelta,k:q.k,tipo:h});
+        else delete p.puntos[`${q.vuelta}:${q.k}`];
+      }
+      C3DP.cambio();
+    }
+
+    exportar=()=>{
+      if(!grupos.some(g=>g.malla))return showToast('No hay nada que exportar en 3D','error');
+      scene.updateMatrixWorld();
+      const out=['# MAFURAFU - diseño 3D'], pos=geo.attributes.position, v=new T.Vector3(), m=new T.Matrix4(), c=new T.Color();
+      let n=0;
+      grupos.forEach((g,j)=>{
+        if(!g.malla)return;
+        out.push(`o pieza_${j+1}`);
+        g.modelo.lista.slice(0,g.malla.instanceMatrix.count).forEach((_,i)=>{
+          g.malla.getMatrixAt(i,m); m.premultiply(g.grupo.matrixWorld);
+          g.malla.getColorAt(i,c); c.convertLinearToSRGB();
+          for(let k=0;k<pos.count;k++){
+            v.fromBufferAttribute(pos,k).applyMatrix4(m);
+            out.push(`v ${[v.x,v.y,v.z,c.r,c.g,c.b].map(x=>x.toFixed(3)).join(' ')}`);
+          }
+          for(let k=0;k<pos.count;k+=3,n+=3)out.push(`f ${n+1} ${n+2} ${n+3}`);
+        });
+      });
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/plain'}));
+      a.download='mafurafu-diseno.obj'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    };
 
     // cada punto es una "V": dos bultos de 20 triángulos
     function crearPunto(){
@@ -117,6 +171,8 @@ const C3DVista=(()=>{
       const sol=new T.DirectionalLight(0xffffff,1.4); sol.position.set(4,8,6); scene.add(sol);
       geo=crearPunto();
       mat=new T.MeshLambertMaterial();
+      ojo=new T.SphereGeometry(.55,10,8); negro=new T.MeshPhongMaterial({color:0x111111,shininess:90});
+      boton=new T.CylinderGeometry(.7,.7,.35,12); cafe=new T.MeshLambertMaterial({color:0xb5793a});
       controles(renderer.domElement);
       new ResizeObserver(()=>{
         const w=caja.clientWidth, h=caja.clientHeight; if(!w||!h)return;
@@ -127,15 +183,16 @@ const C3DVista=(()=>{
 
     // un dedo o clic gira; dos dedos o clic derecho mueven; rueda o pellizco acercan
     function controles(el){
-      const dedos=new Map();
+      const dedos=new Map(); let recorrido=0;
       const zoom=f=>{cam.zoom=Math.min(4,Math.max(.3,cam.zoom*f));pintarVista();};
       el.addEventListener('contextmenu',e=>e.preventDefault());
-      el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);dedos.set(e.pointerId,e);});
+      el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);if(!dedos.size)recorrido=0;else recorrido=99;dedos.set(e.pointerId,e);});
       el.addEventListener('pointermove',e=>{
         const antes=dedos.get(e.pointerId); if(!antes)return;
         const dx=e.clientX-antes.clientX, dy=e.clientY-antes.clientY;
         const otro=[...dedos.values()].find(d=>d.pointerId!==e.pointerId);
         dedos.set(e.pointerId,e);
+        recorrido+=Math.abs(dx)+Math.abs(dy);
         if(otro){
           const d0=Math.hypot(antes.clientX-otro.clientX,antes.clientY-otro.clientY);
           const d1=Math.hypot(e.clientX-otro.clientX,e.clientY-otro.clientY);
@@ -146,53 +203,57 @@ const C3DVista=(()=>{
         pintarVista();
       });
       ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,e=>dedos.delete(e.pointerId)));
+      el.addEventListener('pointerup',e=>{if(!dedos.size&&recorrido<6&&e.button===0)tocar(e);});
       el.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:1/1.1);},{passive:false});
     }
 
-    const recordar=()=>save(KEY,vista);
-    sincronizar=()=>{grosor.value=vista.grosor;relleno.value=vista.relleno;recordar();};
-    redibujar=construir;
-
+    let color='#ff8fab';
     function muestras(){
-      $('c3d-colores').innerHTML=allColors().filter(c=>hexOk(c.hex)).map(c=>
+      $('c3d-colores').innerHTML=allColors().filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex)).map(c=>
         `<button type="button" class="color-btn" style="background:${c.hex}" data-hex="${c.hex}" title="${escHtml(c.name)}" aria-label="${escHtml(c.name)}"></button>`).join('');
     }
     $('c3d-colores').addEventListener('click',e=>{
       const b=e.target.closest('[data-hex]'); if(!b)return;
-      if($('c3d-pintar').value==='todo'){vista.base=b.dataset.hex;vista.colores={};}
-      else if(Number(desliza.value))vista.colores[desliza.value]=b.dataset.hex;
-      recordar(); colorear();
+      color=b.dataset.hex;
+      $('c3d-colores').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+      const p=C3DP.activa(), que=$('c3d-pintar').value;
+      if($('c3d-herramienta').value==='pintar')return;
+      if(que==='todo'){p.base=color;p.colores={};p.puntos={};}
+      else if(Number(desliza.value)){
+        p.colores[desliza.value]=color;
+        Object.keys(p.puntos).forEach(k=>{if(k.startsWith(desliza.value+':'))delete p.puntos[k];});
+      }
+      C3DP.cambio();
     });
     desliza.addEventListener('input',recortar);
     [grosor,relleno].forEach(el=>el.addEventListener('input',()=>{
-      vista.grosor=Number(grosor.value); vista.relleno=Number(relleno.value); recordar(); construir();
+      Object.assign(C3DP.ajustes(),{grosor:Number(grosor.value),relleno:Number(relleno.value)}); C3DP.cambio();
     }));
     $('c3d-alambre').addEventListener('change',e=>{if(mat){mat.wireframe=e.target.checked;pintarVista();}});
     $('c3d-centrar').addEventListener('click',()=>{Object.assign(cam,{giro:.6,alto:1.25,zoom:1,px:0,py:0});pintarVista();});
     $('c3d-fps').addEventListener('click',()=>{
-      if(!malla)return;
+      if(!activo()?.malla)return;
       let cuadros=0, inicio=null;
       const paso=t=>{
         if(inicio===null)inicio=t;
         cam.giro+=.02; dibujar(); cuadros++;
         if(t-inicio<3000&&caja.clientWidth)return requestAnimationFrame(paso);
-        $('c3d-fps-res').textContent=`${Math.round((cuadros-1)*1000/(t-inicio))} FPS con ${malla?malla.count:0} puntos`;
+        $('c3d-fps-res').textContent=`${Math.round((cuadros-1)*1000/(t-inicio))} FPS con ${grupos.reduce((s,g)=>s+(g.malla?g.malla.count:0),0)} puntos`;
       };
       $('c3d-fps-res').textContent='Midiendo…';
       requestAnimationFrame(paso);
     });
 
     let espera=false;
-    const alEscribir=()=>{if(espera)return;espera=true;setTimeout(()=>{espera=false;construir();},150);};
-    area.addEventListener('input',alEscribir);
-    idioma.addEventListener('change',alEscribir);
-    sincronizar();
+    const alCambiar=()=>{
+      grosor.value=C3DP.ajustes().grosor; relleno.value=C3DP.ajustes().relleno;
+      if(espera)return; espera=true; setTimeout(()=>{espera=false;construir();},120);
+    };
+    document.addEventListener('c3d:piezas',alCambiar);
+    idioma.addEventListener('change',alCambiar);
+    $('c3d-obj').addEventListener('click',()=>exportar());
+    alCambiar();
     new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){muestras();iniciar();}},{rootMargin:'600px'}).observe(caja);
   });
 
-  return{
-    leer:()=>JSON.parse(JSON.stringify(vista)),
-    poner(v){vista=limpiar(v);sincronizar();redibujar();},
-    limpiar,
-  };
 })();
