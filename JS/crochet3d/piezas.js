@@ -9,16 +9,16 @@ const C3DP=(()=>{
   const limpiar=(p={},i=0)=>({
     nombre:String(p.nombre||`Pieza ${i+1}`).slice(0,30), texto:String(p.texto||''),
     base:hex(p.base)?p.base:'#9b6dff', colores:colores(p.colores), puntos:colores(p.puntos),
-    acc:(Array.isArray(p.acc)?p.acc:[]).filter(a=>a&&['ojo','boton'].includes(a.tipo)).map(a=>({v:Number(a.v),k:Number(a.k),tipo:a.tipo})),
+    acc:(Array.isArray(p.acc)?p.acc:[]).filter(a=>a&&['ojo','boton'].includes(a.tipo)).map(a=>({v:Number(a.v),k:Number(a.k),tipo:a.tipo,tam:num(a.tam,1,.6,2)})),
     pos:[0,1,2].map(j=>num(p.pos?.[j],0,-200,200)), rot:[0,1,2].map(j=>num(p.rot?.[j],0,-180,180)),
   });
   // admite diseños de sprints anteriores (una sola pieza con "vista")
   function normalizar(d){
     const lista=d?.piezas?.length?d.piezas:[{texto:d?.texto,...d?.vista}];
     const a=d?.ajustes||d?.vista||{};
-    return{piezas:lista.slice(0,20).map(limpiar),ajustes:{grosor:num(a.grosor,1,.6,1.5),relleno:num(a.relleno,.8,0,1)}};
+    return{piezas:lista.slice(0,20).map(limpiar),ajustes:{grosor:num(a.grosor,1,.6,1.5),relleno:num(a.relleno,.8,0,1),acabado:['algodon','acrilico','chenilla'].includes(a.acabado)?a.acabado:'algodon'}};
   }
-  let datos=normalizar(), i=0;
+  let datos=normalizar(), i=0, sumar=()=>{};
   const avisar=()=>{save(KEY,{...datos,i});document.dispatchEvent(new Event('c3d:piezas'));};
   const area=()=>document.getElementById('c3d-texto');
   function mostrar(){area().value=datos.piezas[i].texto;area().dispatchEvent(new Event('input'));pintar();}
@@ -44,6 +44,11 @@ const C3DP=(()=>{
       if(datos.piezas.length>=20)return showToast('Máximo 20 piezas','error');
       datos.piezas.push(limpiar(p,datos.piezas.length)); i=datos.piezas.length-1; mostrar();
     };
+    // una pieza importada ocupa la actual si está vacía
+    sumar=p=>{
+      if(!datos.piezas[i].texto.trim()){datos.piezas[i]=limpiar({...datos.piezas[i],...p},i);mostrar();}
+      else agregar({...p,pos:[datos.piezas.length*12,0,0]});
+    };
     $('c3d-pieza-nueva').addEventListener('click',()=>agregar({pos:[i*8+8,0,0]}));
     $('c3d-pieza-copia').addEventListener('click',()=>{
       const p=structuredClone(datos.piezas[i]); p.nombre+=' copia'; p.pos[0]+=8; agregar(p);
@@ -63,7 +68,7 @@ const C3DP=(()=>{
 
   return{
     datos:()=>structuredClone(datos), todas:()=>datos.piezas, ajustes:()=>datos.ajustes,
-    indice:()=>i, activa:()=>datos.piezas[i], cambio:avisar,
+    agregar:p=>sumar(p), indice:()=>i, activa:()=>datos.piezas[i], cambio:avisar,
     firma:d=>JSON.stringify(d?normalizar(d):datos),
     cargar(d){datos=normalizar(d);i=0;mostrar();},
   };

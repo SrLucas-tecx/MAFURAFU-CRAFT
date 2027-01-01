@@ -461,6 +461,20 @@
               <button type="button" class="btn-secondary" id="c3d-pieza-copia">Duplicar</button>
               <button type="button" class="btn-danger" id="c3d-pieza-borrar">Quitar pieza</button>
             </div>
+            <details class="c3d-det"><summary>▸ Importar modelo 3D (STL u OBJ)</summary>
+              <div class="c3d-barra">
+                <label>Ancho máximo en puntos <input class="form-input c3d-num" type="number" id="c3d-ancho" min="12" max="120" step="6" value="36"/></label>
+                <select class="form-select" id="c3d-eje" aria-label="Eje vertical">
+                  <option value="auto">Eje vertical automático</option>
+                  <option value="0">Vertical: X</option>
+                  <option value="1">Vertical: Y</option>
+                  <option value="2">Vertical: Z</option>
+                </select>
+                <label class="btn-secondary">Elegir archivo<input type="file" id="c3d-archivo" accept=".stl,.obj" hidden/></label>
+              </div>
+              <p class="form-hint">Funciona mejor con esferas, conos y cilindros. Brazos y orejas van en archivos separados.</p>
+              <p class="form-hint" id="c3d-import-estado" aria-live="polite"></p>
+            </details>
             <details class="c3d-det"><summary>▸ Bloques</summary>
               <ol class="c3d-bloques" id="c3d-bloques"></ol>
               <div class="c3d-barra">
@@ -497,6 +511,22 @@
               <option value="boton">Al tocar: poner botón</option>
               <option value="quitar">Al tocar: quitar</option>
             </select>
+            <select class="form-select" id="c3d-acabado" aria-label="Acabado del estambre">
+              <option value="algodon">Algodón</option>
+              <option value="acrilico">Acrílico</option>
+              <option value="chenilla">Chenilla</option>
+            </select>
+            <select class="form-select" id="c3d-calidad" aria-label="Calidad">
+              <option value="detallado">Calidad: detallada</option>
+              <option value="ligero">Calidad: ligera</option>
+            </select>
+            <select class="form-select" id="c3d-tam" aria-label="Tamaño de ojos y botones">
+              <option value="0.8">Ojos y botones chicos</option>
+              <option value="1" selected>Ojos y botones medianos</option>
+              <option value="1.5">Ojos y botones grandes</option>
+            </select>
+            <button type="button" class="btn-primary" id="c3d-png">Imagen PNG</button>
+            <button type="button" class="btn-secondary" id="c3d-glb">Exportar GLB</button>
             <button type="button" class="btn-secondary" id="c3d-obj">Exportar OBJ</button>
           </div>
           <div class="c3d-controles">
@@ -1191,6 +1221,7 @@
 <script src="JS/crochet3d/editor.js"></script>
 <script src="JS/crochet3d/piezas.js"></script>
 <script src="JS/crochet3d/bloques.js"></script>
+<script src="JS/crochet3d/importar.js"></script>
 <script src="JS/crochet3d/geometria.js"></script>
 <script src="JS/crochet3d/fisica.js"></script>
 <script src="JS/crochet3d/visor.js"></script>
