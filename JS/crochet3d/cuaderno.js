@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // ¿hay algo escrito que no esté guardado?
   const sinGuardar=()=>{
     const d=lista.find(x=>x.id===actual);
-    return d?d.texto!==area.value||d.nombre!==titulo()||d.idioma!==idioma.value:!!area.value.trim();
+    return d?d.texto!==area.value||d.nombre!==titulo()||d.idioma!==idioma.value||JSON.stringify(C3DVista.limpiar(d.vista))!==JSON.stringify(C3DVista.leer()):!!area.value.trim();
   };
   const descartar=async()=>!sinGuardar()||showConfirmDialog('Hay cambios sin guardar. ¿Descartarlos?');
 
@@ -49,13 +49,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     nombre.value=d?.nombre||'';
     area.value=d?.texto||'';
     if(d)idioma.value=d.idioma;
+    C3DVista.poner(d?.vista);
     area.dispatchEvent(new Event('input'));
     recordar(); pintarLista();
   }
 
   $('c3d-guardar').addEventListener('click',async()=>{
     if(!area.value.trim())return showToast('Escribe el patrón primero','error');
-    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,fecha:Date.now()};
+    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,vista:C3DVista.leer(),fecha:Date.now()};
     try{await C3DB.guardar(d);}catch(e){return fallo(e);}
     actual=d.id; nombre.value=d.nombre; recordar(); await pintarLista();
     showToast('Diseño guardado','success');
@@ -88,7 +89,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   $('c3d-json').addEventListener('click',()=>{
     if(!hayTexto())return;
-    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,fecha:Date.now()};
+    const d={id:actual||uid('c3d'),nombre:titulo(),texto:area.value,idioma:idioma.value,vista:C3DVista.leer(),fecha:Date.now()};
     downloadBackup({disenos3d:[d]},`MAFURAFU-${safeFileName(d.nombre)}`);
   });
 

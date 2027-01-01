@@ -41,7 +41,7 @@ function showToast(msg, type='default') {
   setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); }, 3200);
 }
 
-function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',confirmLabel='Aceptar',cancelLabel='Cancelar'}) {
+function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',confirmLabel='Aceptar',cancelLabel='Cancelar',dismissValue}) {
   const overlay=document.getElementById('app-dialog');
   const titleEl=document.getElementById('app-dialog-title');
   const messageEl=document.getElementById('app-dialog-message');
@@ -69,6 +69,7 @@ function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',
 
   return new Promise(resolve=>{
     const cancelValue=showInput?null:false;
+    const closeValue=dismissValue!==undefined?dismissValue:cancelValue;
     let finished=false;
     const finish=value=>{
       if(finished)return;
@@ -86,7 +87,7 @@ function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',
     const handleKeydown=event=>{
       if(event.key==='Escape') {
         event.preventDefault();
-        finish(cancelValue);
+        finish(closeValue);
       } else if(event.key==='Enter'&&showInput&&event.target===input) {
         event.preventDefault();
         finish(input.value);
@@ -102,7 +103,7 @@ function openAppDialog({message,title='Confirmar',showInput=false,inputValue='',
         }
       }
     };
-    overlay.onclick=event=>{if(event.target===overlay)finish(cancelValue);};
+    overlay.onclick=event=>{if(event.target===overlay)finish(closeValue);};
     confirmButton.onclick=()=>finish(showInput?input.value:true);
     cancelButton.onclick=()=>finish(cancelValue);
     document.addEventListener('keydown',handleKeydown);

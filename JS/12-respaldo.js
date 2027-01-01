@@ -36,7 +36,9 @@ function importFile(file) {
       const merge=await showConfirmDialog('¿Fusionar con los datos actuales?\n• Fusionar = conservar y añadir datos\n• Reemplazar = sustituir los datos actuales',{
         confirmLabel:'Fusionar',
         cancelLabel:'Reemplazar',
+        dismissValue:null,
       });
+      if(merge===null)return;
       if(merge) {
         const addNew=(arr,existing)=>{
           const ids=new Set(existing.map(x=>x.id));

@@ -31,7 +31,7 @@
     idioma.addEventListener('change',pintar);
     $('c3d-ejemplo').addEventListener('click',async()=>{
       if(area.value.trim()&&!await showConfirmDialog('¿Reemplazar lo escrito con el ejemplo?'))return;
-      area.value=EJEMPLOS[idioma.value]; pintar();
+      area.value=EJEMPLOS[idioma.value]; area.dispatchEvent(new Event('input'));
     });
     pintar();
   });

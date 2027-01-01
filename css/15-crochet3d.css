@@ -12,3 +12,17 @@ body.dark .c3d-estado.bien { color: #5fd89a; }
 .c3d-tabla th, .c3d-tabla td { padding: var(--space-1) var(--space-2); text-align: left; border-bottom: 1px solid var(--color-border); }
 @media (max-width: 720px) { .c3d-layout { grid-template-columns: minmax(0,1fr); } }
 .fab[hidden] { display: none; }
+.c3d-barra .form-input { flex: 1; min-width: 160px; width: auto; }
+.c3d-cuaderno { max-width: 1000px; margin-top: var(--space-8); display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-6); }
+.c3d-medidas { display: grid; grid-template-columns: 1fr 90px; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; font-size: var(--fs-sm); }
+.c3d-lista { list-style: none; }
+.c3d-lista li { display: flex; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--color-border); }
+.c3d-abrir { flex: 1; min-width: 0; text-align: left; background: none; color: var(--color-text); overflow-wrap: anywhere; }
+.c3d-lista .activo .c3d-abrir { font-weight: 800; color: var(--color-accent-text); }
+.c3d-3d { max-width: 1000px; margin-top: var(--space-8); }
+.c3d-visor { position: relative; height: 420px; margin: var(--space-3) 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+.c3d-visor canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.c3d-aviso { position: absolute; inset: auto var(--space-3) var(--space-3); color: var(--color-text-muted); pointer-events: none; }
+.c3d-controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); font-size: var(--fs-sm); }
+.c3d-controles .form-select { width: auto; }
+.c3d-controles .c3d-largo { flex: 1; min-width: 160px; }

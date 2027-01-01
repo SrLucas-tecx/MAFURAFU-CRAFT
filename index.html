@@ -465,6 +465,29 @@
             </table>
           </div>
         </div>
+        <div class="c3d-3d">
+          <h3>Vista 3D</h3>
+          <div class="c3d-visor" id="c3d-visor"><p class="c3d-aviso" id="c3d-aviso" aria-live="polite"></p></div>
+          <div class="c3d-controles">
+            <input class="c3d-largo" type="range" id="c3d-desliza" min="0" max="0" value="0" aria-label="Vuelta visible"/>
+            <strong id="c3d-vuelta"></strong>
+          </div>
+          <div class="c3d-controles">
+            <select class="form-select" id="c3d-pintar" aria-label="Qué pintar">
+              <option value="todo">Pintar toda la pieza</option>
+              <option value="vuelta">Pintar la vuelta del deslizador</option>
+            </select>
+            <span class="pt-colors" id="c3d-colores"></span>
+          </div>
+          <div class="c3d-controles">
+            <label>Grosor <input type="range" id="c3d-grosor" min="0.6" max="1.5" step="0.1"/></label>
+            <label>Relleno <input type="range" id="c3d-relleno" min="0" max="1" step="0.1"/></label>
+            <label><input type="checkbox" id="c3d-alambre"/> Alambre</label>
+            <button type="button" class="btn-secondary" id="c3d-centrar">Centrar</button>
+            <button type="button" class="btn-secondary" id="c3d-fps">Medir fluidez</button>
+            <strong id="c3d-fps-res" aria-live="polite"></strong>
+          </div>
+        </div>
         <div class="c3d-cuaderno">
           <div>
             <h3>Mis diseños</h3>
@@ -1137,6 +1160,8 @@
 <script src="JS/19-pestanas.js"></script>
 <script src="JS/crochet3d/parser.js"></script>
 <script src="JS/crochet3d/editor.js"></script>
+<script src="JS/crochet3d/geometria.js"></script>
+<script src="JS/crochet3d/visor.js"></script>
 <script src="JS/crochet3d/almacen.js"></script>
 <script src="JS/crochet3d/cuaderno.js"></script>
 </body>
