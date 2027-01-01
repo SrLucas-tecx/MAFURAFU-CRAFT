@@ -11,7 +11,7 @@
     const area=$('c3d-texto'), idioma=$('c3d-idioma'), desliza=$('c3d-desliza');
     const grosor=$('c3d-grosor'), relleno=$('c3d-relleno'), aviso=$('c3d-aviso');
 
-    let T, renderer, scene, camara, geo, mat, ojo, boton, negro, cafe, grupos=[], modelo, cargando=false, pendiente=false;
+    let T, renderer, scene, camara, geo, mat, ojo, boton, negro, cafe, grupos=[], geoBaja, construirLuego=()=>{}, modelo, cargando=false, pendiente=false;
     const cam={giro:.6,alto:1.25,zoom:1,px:0,py:0};
     let ultimoTotal=0;
     const activo=()=>grupos[C3DP.indice()];
@@ -46,7 +46,13 @@
       const c=new T.Color();
       C3DP.todas().forEach((p,j)=>{
         const g=grupos[j]; if(!g?.malla)return;
-        g.modelo.lista.forEach((q,n)=>g.malla.setColorAt(n,c.set(p.puntos[`${q.vuelta}:${q.k}`]||p.colores[q.vuelta]||p.base)));
+        const calor=$('c3d-calor').checked;
+        g.modelo.lista.slice(0,g.malla.instanceMatrix.count).forEach((q,n)=>{
+          // azul flojo, verde óptimo, rojo apretado (estiramiento de -10% a +10%)
+          if(calor&&q.tension!==undefined)c.setHSL(.33-Math.max(-1,Math.min(1,q.tension/.1))*.33,.85,.5);
+          else c.set(p.puntos[`${q.vuelta}:${q.k}`]||p.colores[q.vuelta]||p.base);
+          g.malla.setColorAt(n,c);
+        });
         g.malla.instanceColor.needsUpdate=true;
       });
       pintarVista();
@@ -58,7 +64,8 @@
       grupos.forEach(g=>{scene.remove(g.grupo);g.malla?.dispose();});
       let libres=20000, recortado=false, maxR=1, maxY=1;
       grupos=C3DP.todas().map(p=>{
-        const m3=C3DG.puntos(C3D.analizar(p.texto,idioma.value).vueltas,re);
+        let m3=C3DG.puntos(C3D.analizar(p.texto,idioma.value).vueltas,re);
+        if($('c3d-resortes').checked)m3=C3DF.aplicar(m3,re,construirLuego);
         const n=Math.min(libres,m3.lista.length); libres-=n;
         recortado=recortado||m3.recortado||n<m3.lista.length;
         const grupo=new T.Group(), acc=[]; let malla=null;
@@ -69,12 +76,15 @@
           malla=new T.InstancedMesh(geo,mat,n); malla.frustumCulled=false;
           m3.lista.slice(0,n).forEach((q,idx)=>{
             const c=Math.cos(q.a), s=Math.sin(q.a);
-            t.set(s,0,-c); u.set(q.dr*c,q.dy,q.dr*s); f.crossVectors(t,u);
+            u.set(q.dr*c,q.dy,q.dr*s);
+            if(q.t&&Math.hypot(...q.t)>1e-6){t.fromArray(q.t).normalize();u.addScaledVector(t,-u.dot(t)).normalize();}
+            else t.set(s,0,-c);
+            f.crossVectors(t,u).normalize();
             m.makeBasis(t,u,f).scale(new T.Vector3(1,q.h*gr,gr)).setPosition(q.x,q.y,q.z);
             malla.setMatrixAt(idx,m);
             p.acc.filter(a=>a.v===q.vuelta&&a.k===q.k).forEach(a=>{
               const o=new T.Mesh(a.tipo==='ojo'?ojo:boton,a.tipo==='ojo'?negro:cafe);
-              t.set(c*q.dy,-q.dr,s*q.dy); // normal hacia fuera
+              t.copy(f); // normal hacia fuera
               o.position.set(q.x,q.y,q.z).addScaledVector(t,.6*gr);
               o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t);
               o.userData.v=a.v; acc.push(o); grupo.add(o);
@@ -139,10 +149,10 @@
     };
 
     // cada punto es una "V": dos bultos de 20 triángulos
-    function crearPunto(){
+    function crearPunto(simple){
       const datos=[];
       [-1,1].forEach(lado=>{
-        const g=new T.IcosahedronGeometry(.5,0);
+        const g=new T[simple?'TetrahedronGeometry':'IcosahedronGeometry'](simple?.65:.5,0);
         g.scale(.7,1.4,.75); g.rotateZ(-lado*.5); g.translate(lado*.23,0,0);
         datos.push(...g.attributes.position.array); g.dispose();
       });
@@ -170,6 +180,7 @@
       scene.add(new T.HemisphereLight(0xffffff,0x554466,2.2));
       const sol=new T.DirectionalLight(0xffffff,1.4); sol.position.set(4,8,6); scene.add(sol);
       geo=crearPunto();
+      geoBaja=crearPunto(true);
       mat=new T.MeshLambertMaterial();
       ojo=new T.SphereGeometry(.55,10,8); negro=new T.MeshPhongMaterial({color:0x111111,shininess:90});
       boton=new T.CylinderGeometry(.7,.7,.35,12); cafe=new T.MeshLambertMaterial({color:0xb5793a});
@@ -182,6 +193,12 @@
     }
 
     // un dedo o clic gira; dos dedos o clic derecho mueven; rueda o pellizco acercan
+    function detalle(bajo){
+      const grande=grupos.reduce((s,g)=>s+(g.malla?.count||0),0)>3000;
+      grupos.forEach(g=>{if(g.malla)g.malla.geometry=bajo&&grande?geoBaja:geo;});
+      pintarVista();
+    }
+
     function controles(el){
       const dedos=new Map(); let recorrido=0;
       const zoom=f=>{cam.zoom=Math.min(4,Math.max(.3,cam.zoom*f));pintarVista();};
@@ -193,6 +210,7 @@
         const otro=[...dedos.values()].find(d=>d.pointerId!==e.pointerId);
         dedos.set(e.pointerId,e);
         recorrido+=Math.abs(dx)+Math.abs(dy);
+        if(recorrido>=6)detalle(true);
         if(otro){
           const d0=Math.hypot(antes.clientX-otro.clientX,antes.clientY-otro.clientY);
           const d1=Math.hypot(e.clientX-otro.clientX,e.clientY-otro.clientY);
@@ -202,7 +220,7 @@
         else{cam.giro+=dx*.01;cam.alto=Math.min(3.05,Math.max(.1,cam.alto-dy*.01));}
         pintarVista();
       });
-      ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,e=>dedos.delete(e.pointerId)));
+      ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,e=>{dedos.delete(e.pointerId);if(!dedos.size)detalle(false);}));
       el.addEventListener('pointerup',e=>{if(!dedos.size&&recorrido<6&&e.button===0)tocar(e);});
       el.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:1/1.1);},{passive:false});
     }
@@ -249,6 +267,12 @@
       grosor.value=C3DP.ajustes().grosor; relleno.value=C3DP.ajustes().relleno;
       if(espera)return; espera=true; setTimeout(()=>{espera=false;construir();},120);
     };
+    construirLuego=alCambiar;
+    $('c3d-resortes').addEventListener('change',alCambiar);
+    $('c3d-calor').addEventListener('change',e=>{
+      if(e.target.checked&&!$('c3d-resortes').checked){$('c3d-resortes').checked=true;alCambiar();}
+      $('c3d-leyenda').hidden=!e.target.checked; colorear();
+    });
     document.addEventListener('c3d:piezas',alCambiar);
     idioma.addEventListener('change',alCambiar);
     $('c3d-obj').addEventListener('click',()=>exportar());
