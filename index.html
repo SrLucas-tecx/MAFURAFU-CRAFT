@@ -454,6 +454,21 @@
               </select>
               <button type="button" class="btn-secondary" id="c3d-ejemplo">Cargar ejemplo</button>
             </div>
+            <div class="c3d-barra" id="c3d-piezas"></div>
+            <div class="c3d-barra">
+              <input class="form-input" id="c3d-pieza-nombre" maxlength="30" aria-label="Nombre de la pieza"/>
+              <button type="button" class="btn-secondary" id="c3d-pieza-nueva">+ Pieza</button>
+              <button type="button" class="btn-secondary" id="c3d-pieza-copia">Duplicar</button>
+              <button type="button" class="btn-danger" id="c3d-pieza-borrar">Quitar pieza</button>
+            </div>
+            <details class="c3d-det"><summary>▸ Bloques</summary>
+              <ol class="c3d-bloques" id="c3d-bloques"></ol>
+              <div class="c3d-barra">
+                <button type="button" class="btn-secondary" data-bloque="aum">+ Aumentar</button>
+                <button type="button" class="btn-secondary" data-bloque="recta">+ Recta</button>
+                <button type="button" class="btn-secondary" data-bloque="dism">+ Disminuir</button>
+              </div>
+            </details>
             <textarea class="form-textarea c3d-texto" id="c3d-texto" aria-label="Patrón, una vuelta por línea" placeholder="Una vuelta por línea:&#10;6 pb en am&#10;6 aum&#10;(1 pb, 1 aum) x6" spellcheck="false"></textarea>
           </div>
           <div>
@@ -467,10 +482,22 @@
         </div>
         <div class="c3d-3d">
           <h3>Vista 3D</h3>
+          <p class="form-hint" id="c3d-leyenda" hidden>Tensión estimada: azul flojo, verde óptimo, rojo apretado.</p>
           <div class="c3d-visor" id="c3d-visor"><p class="c3d-aviso" id="c3d-aviso" aria-live="polite"></p></div>
           <div class="c3d-controles">
             <input class="c3d-largo" type="range" id="c3d-desliza" min="0" max="0" value="0" aria-label="Vuelta visible"/>
             <strong id="c3d-vuelta"></strong>
+          </div>
+          <div class="c3d-controles"><label>X <input class="form-input c3d-num" type="number" data-mover="pos:0" step="1"/></label><label>Y <input class="form-input c3d-num" type="number" data-mover="pos:1" step="1"/></label><label>Z <input class="form-input c3d-num" type="number" data-mover="pos:2" step="1"/></label><label>Giro X <input class="form-input c3d-num" type="number" data-mover="rot:0" step="15"/></label><label>Giro Y <input class="form-input c3d-num" type="number" data-mover="rot:1" step="15"/></label><label>Giro Z <input class="form-input c3d-num" type="number" data-mover="rot:2" step="15"/></label></div>
+          <div class="c3d-controles">
+            <select class="form-select" id="c3d-herramienta" aria-label="Al tocar un punto">
+              <option value="camara">Al tocar: nada</option>
+              <option value="pintar">Al tocar: pintar punto</option>
+              <option value="ojo">Al tocar: poner ojo</option>
+              <option value="boton">Al tocar: poner botón</option>
+              <option value="quitar">Al tocar: quitar</option>
+            </select>
+            <button type="button" class="btn-secondary" id="c3d-obj">Exportar OBJ</button>
           </div>
           <div class="c3d-controles">
             <select class="form-select" id="c3d-pintar" aria-label="Qué pintar">
@@ -483,6 +510,8 @@
             <label>Grosor <input type="range" id="c3d-grosor" min="0.6" max="1.5" step="0.1"/></label>
             <label>Relleno <input type="range" id="c3d-relleno" min="0" max="1" step="0.1"/></label>
             <label><input type="checkbox" id="c3d-alambre"/> Alambre</label>
+            <label><input type="checkbox" id="c3d-resortes" checked/> Resortes</label>
+            <label><input type="checkbox" id="c3d-calor"/> Mapa de tensión</label>
             <button type="button" class="btn-secondary" id="c3d-centrar">Centrar</button>
             <button type="button" class="btn-secondary" id="c3d-fps">Medir fluidez</button>
             <strong id="c3d-fps-res" aria-live="polite"></strong>
@@ -1160,7 +1189,10 @@
 <script src="JS/19-pestanas.js"></script>
 <script src="JS/crochet3d/parser.js"></script>
 <script src="JS/crochet3d/editor.js"></script>
+<script src="JS/crochet3d/piezas.js"></script>
+<script src="JS/crochet3d/bloques.js"></script>
 <script src="JS/crochet3d/geometria.js"></script>
+<script src="JS/crochet3d/fisica.js"></script>
 <script src="JS/crochet3d/visor.js"></script>
 <script src="JS/crochet3d/almacen.js"></script>
 <script src="JS/crochet3d/cuaderno.js"></script>
