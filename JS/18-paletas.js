@@ -16,7 +16,27 @@ const PALETTES=[
   ['Índigo','3C467B 50589C 636CCB 6E8CFB',0,3,2],
 ].map(([name,c,b,a,t])=>{const colors=c.split(' ').map(x=>'#'+x);return{name,colors,base:colors[b],accent:colors[a],tab:colors[t]};});
 
+const WALLPAPERS=[
+  {id:'dinosaurios',name:'Dinosaurios',src:'aseets/fondo_DINOSOR.svg'},
+  {id:'tiburoncitos',name:'Tiburoncitos',src:'aseets/tiburonsitos.svg'},
+  {id:'axolotes',name:'Axolotes',src:'aseets/axolotes.svg'},
+  {id:'tiburones',name:'Tiburones',src:'aseets/tiburos.svg'},
+  {id:'sonting',name:'Sonting',src:'aseets/sonting.svg'},
+  {id:'deku',name:'Deku',src:'aseets/deku.svg'},
+  {id:'ratas',name:'Ratas',src:'aseets/ratas.svg'},
+  {id:'diseno-core',name:'Diseño core',src:'aseets/fondo diseñador core.svg'},
+  {id:'dinosaurios-clasico',name:'Dinosaurios clásico',src:'aseets/fondo DINOSOR.svg'},
+];
+
 const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function hueOf(hex){
+  if(!/^#[\da-f]{6}$/i.test(hex))return 0;
+  const [r,g,b]=rgbOf(hex).map(value=>value/255);
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), delta=max-min;
+  if(delta===0)return 0;
+  const hue=max===r?(g-b)/delta+(g<b?6:0):max===g?(b-r)/delta+2:(r-g)/delta+4;
+  return Math.round(hue*60);
+}
 const mix=(a,b,p)=>'#'+rgbOf(a).map((v,i)=>Math.round(v*p+rgbOf(b)[i]*(1-p)).toString(16).padStart(2,'0')).join('');
 const lum=h=>{const [r,g,b]=rgbOf(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
 const contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return(x+.05)/(y+.05);};
@@ -30,6 +50,63 @@ function readable(color,bg,toward){
 function currentColors(){
   const s=state.settings;
   return{base:s.colorBase||s.colorAccent,accent:s.colorAccent,tab:s.colorTab||s.colorAccent};
+}
+
+function wallpaperUrl(wallpaper){
+  return new URL(wallpaper.src,document.baseURI).href;
+}
+
+function currentWallpaper(){
+  return WALLPAPERS.find(wallpaper=>wallpaper.id===state.settings.wallpaper)||WALLPAPERS[0];
+}
+
+function renderWallpapers(){
+  const grid=document.getElementById('wallpaper-grid');
+  if(!grid)return;
+  const selected=currentWallpaper().id;
+  grid.replaceChildren();
+  WALLPAPERS.forEach(wallpaper=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='wallpaper-card';
+    button.dataset.wallpaperId=wallpaper.id;
+    button.setAttribute('aria-pressed',String(wallpaper.id===selected));
+
+    const preview=document.createElement('span');
+    preview.className='wallpaper-card-preview';
+    preview.setAttribute('aria-hidden','true');
+    const image=document.createElement('img');
+    image.src=wallpaperUrl(wallpaper);
+    image.alt='';
+    image.loading='lazy';
+    image.decoding='async';
+    image.width=320;
+    image.height=180;
+    preview.appendChild(image);
+
+    const name=document.createElement('span');
+    name.className='wallpaper-card-name';
+    name.textContent=wallpaper.name;
+    const check=document.createElement('span');
+    check.className='wallpaper-card-check';
+    check.textContent='✓';
+    check.setAttribute('aria-hidden','true');
+    check.hidden=wallpaper.id!==selected;
+
+    button.append(preview,name,check);
+    button.addEventListener('click',()=>{
+      state.settings.wallpaper=wallpaper.id;
+      applySettings();
+      saveSettings();
+      grid.querySelectorAll('.wallpaper-card').forEach(card=>{
+        const isSelected=card.dataset.wallpaperId===wallpaper.id;
+        card.setAttribute('aria-pressed',String(isSelected));
+        card.querySelector('.wallpaper-card-check').hidden=!isSelected;
+      });
+      showToast(`Fondo "${wallpaper.name}" aplicado`,'success');
+    });
+    grid.appendChild(button);
+  });
 }
 
 function buildTones(){
@@ -60,6 +137,9 @@ function buildTones(){
 
 function paintTones(){
   const tones=buildTones();
+  const wallpaper=currentWallpaper();
+  document.documentElement.style.setProperty('--interface-wallpaper-image',`url("${wallpaperUrl(wallpaper)}")`);
+  document.documentElement.style.setProperty('--dino-hue',`${hueOf(state.settings.colorAccent)}deg`);
   tones.forEach(([,v,c])=>document.body.style.setProperty(v,c));
   const grid=document.getElementById('tone-grid');
   if(grid)grid.innerHTML=tones.map(([n,,c])=>`<div class="tone" style="background:${c};color:${textOn(c)}"><span>${n}</span><code>${c.toUpperCase()}</code></div>`).join('');
@@ -91,5 +171,5 @@ function renderPalettes(){
 const baseApplySettings=applySettings, baseApplyDarkMode=applyDarkMode, baseCustomize=renderCustomizePanel;
 applySettings=function(){baseApplySettings();paintTones();};
 applyDarkMode=function(){baseApplyDarkMode();paintTones();};
-renderCustomizePanel=function(){baseCustomize();renderPalettes();paintTones();};
+renderCustomizePanel=function(){baseCustomize();renderPalettes();renderWallpapers();paintTones();};
 document.getElementById('pal-reset')?.addEventListener('click',()=>setColors({base:'#9b6dff',accent:'#9b6dff',tab:'#9b6dff'}));

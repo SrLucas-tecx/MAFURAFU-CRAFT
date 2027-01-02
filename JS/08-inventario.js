@@ -23,7 +23,7 @@ function renderYarns() {
         <div class="yarn-ball-icon" style="background:${hex}25;border-color:${hex}40">
           <span style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))">🧶</span>
         </div>
-        <div>
+        <div class="yarn-ball-info">
           <div class="yarn-ball-name">${escHtml(y.nombre)}</div>
           <div class="yarn-ball-meta">
             <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${hex};margin-right:4px;vertical-align:middle"></span>
@@ -34,14 +34,15 @@ function renderYarns() {
       <div class="yarn-level-bar">
         <div class="yarn-level-fill" style="width:${y.level||0}%;background:${levelColor[closestLevel]||'#6bcb77'}"></div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="yarn-card-bottom">
         <span class="yarn-level-label">${levelLabel[closestLevel]||'Nivel desconocido'}</span>
-        <div style="display:flex;gap:4px">
+        <div class="yarn-card-actions">
           <button class="btn-icon" data-yid="${y.id}" data-action="edit" title="Editar estambre" aria-label="Editar estambre" style="width:28px;height:28px;font-size:.8rem">✏️</button>
           <button class="btn-icon" data-yid="${y.id}" data-action="up" title="Subir nivel" style="width:28px;height:28px;font-size:.8rem">+</button>
           <button class="btn-icon" data-yid="${y.id}" data-action="down" title="Bajar nivel" style="width:28px;height:28px;font-size:.8rem">−</button>
           <button class="btn-danger" data-yid="${y.id}" data-action="del" style="font-size:var(--fs-xs);padding:2px 8px">🗑</button>
         </div>
+        <button type="button" class="btn-secondary yarn-details-btn" data-yid="${y.id}">Ver más</button>
       </div>
     </div>`;
   }).join('');
@@ -63,6 +64,10 @@ function renderYarns() {
       saveYarns(); renderYarns();
     });
   });
+  grid.querySelectorAll('.yarn-details-btn').forEach(button=>button.addEventListener('click',()=>{
+    const yarn=state.yarns.find(item=>item.id===button.dataset.yid);
+    if(yarn)openRecordDetails(`Información del estambre: ${yarn.nombre}`,yarn);
+  }));
 }
 
 function openYarnEditModal(id) {
@@ -102,24 +107,24 @@ function renderMaterials() {
   if(countEl)countEl.textContent=`${list.length} artículo${list.length!==1?'s':''}`;
   if(!list.length){grid.innerHTML=`<div class="catalog-empty"><span class="catalog-empty-icon">📦</span><h3>Sin materiales</h3><p>Agrega ojitos, relleno, telas y más con el botón +</p></div>`;return;}
 
-  grid.innerHTML=list.map(m=>`<div class="yarn-ball-card">
+  grid.innerHTML=list.map(m=>`<div class="yarn-ball-card material-ball-card">
       <div class="yarn-ball-top">
         <div class="yarn-ball-icon material-card-icon" style="background:var(--color-accent-soft);border-color:var(--color-border)">
           <span>${MATERIAL_ICONS[m.categoria]||'📦'}</span>
         </div>
-        <div>
+        <div class="yarn-ball-info">
           <div class="yarn-ball-name">${escHtml(m.nombre)}</div>
           <div class="yarn-ball-meta">${escHtml(m.categoria)} · ${m.cantidad||0} unid.</div>
         </div>
       </div>
-      ${m.notas?`<p class="form-hint" style="margin:0">${escHtml(m.notas)}</p>`:''}
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <span></span>
-        <div style="display:flex;gap:4px">
+      <p class="material-card-notes">${m.notas?escHtml(m.notas):'<span class="project-card-placeholder">Sin notas</span>'}</p>
+      <div class="yarn-card-bottom">
+        <div class="yarn-card-actions">
           <button class="btn-icon" data-mid="${m.id}" data-action="up" title="Sumar 1" style="width:28px;height:28px;font-size:.8rem">+</button>
           <button class="btn-icon" data-mid="${m.id}" data-action="down" title="Restar 1" style="width:28px;height:28px;font-size:.8rem">−</button>
           <button class="btn-danger" data-mid="${m.id}" data-action="del" style="font-size:var(--fs-xs);padding:2px 8px">🗑</button>
         </div>
+        <button type="button" class="btn-secondary material-details-btn" data-mid="${m.id}">Ver más</button>
       </div>
     </div>`).join('');
 
@@ -136,4 +141,8 @@ function renderMaterials() {
       saveMaterials(); renderMaterials();
     });
   });
+  grid.querySelectorAll('.material-details-btn').forEach(button=>button.addEventListener('click',()=>{
+    const material=state.materials.find(item=>item.id===button.dataset.mid);
+    if(material)openRecordDetails(`Información del material: ${material.nombre}`,material);
+  }));
 }

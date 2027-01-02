@@ -84,6 +84,7 @@ let state = {
     fontBody:     "'Inter', sans-serif",
     colorBg:      '#f5f0fb',
     colorAccent:  '#9b6dff',
+    wallpaper:   'dinosaurios',
   },
   ui: {
     currentPage:    'tutoriales',

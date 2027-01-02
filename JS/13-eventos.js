@@ -3,10 +3,154 @@
 /* ═══════════════════════════════════════════════════════════
    INICIALIZACIÓN DE TODOS LOS EVENTOS
 ═══════════════════════════════════════════════════════════ */
+let navButtonAnimationRun=0;
+let navGroupCloseRun=0;
+
+function replayNavButtonAnimation(button) {
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const run=String(++navButtonAnimationRun);
+  button.classList.remove('nav-button-pressed');
+  button.dataset.pressAnimationRun=run;
+  void button.offsetWidth;
+  button.classList.add('nav-button-pressed');
+  window.setTimeout(()=>{
+    if(button.dataset.pressAnimationRun!==run)return;
+    button.classList.remove('nav-button-pressed');
+    delete button.dataset.pressAnimationRun;
+  },280);
+}
+
+function closeNavGroup(group,onClosed) {
+  const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reducedMotion) {
+    delete group.dataset.closeAnimationRun;
+    delete group.dataset.openAnimationRun;
+    group.open=false;
+    group.classList.remove('nav-opening','nav-closing');
+    onClosed?.();
+    return;
+  }
+  if(group.classList.contains('nav-closing')) {
+    group.classList.remove('nav-closing');
+    void group.offsetWidth;
+  }
+  delete group.dataset.openAnimationRun;
+  group.classList.remove('nav-opening');
+  const run=String(++navGroupCloseRun);
+  group.dataset.closeAnimationRun=run;
+  group.classList.add('nav-closing');
+  window.setTimeout(()=>{
+    if(group.dataset.closeAnimationRun!==run)return;
+    group.open=false;
+    group.classList.remove('nav-closing');
+    delete group.dataset.closeAnimationRun;
+    onClosed?.();
+  },520);
+}
+
+function openNavGroup(group) {
+  delete group.dataset.closeAnimationRun;
+  delete group.dataset.openAnimationRun;
+  group.classList.remove('nav-closing','nav-opening');
+  group.open=true;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const run=String(++navGroupCloseRun);
+  group.dataset.openAnimationRun=run;
+  void group.offsetWidth;
+  group.classList.add('nav-opening');
+  window.setTimeout(()=>{
+    if(group.dataset.openAnimationRun!==run)return;
+    group.classList.remove('nav-opening');
+    delete group.dataset.openAnimationRun;
+  },680);
+}
+
+async function addTestData() {
+  const confirmed=await showConfirmDialog('Se agregarán proyectos y estambres de ejemplo. Tus registros existentes se conservarán.');
+  if(!confirmed)return;
+
+  const now=Date.now();
+  const sampleProjects=[
+    {
+      id:'demo-project-001',nombre:'Conejita de primavera — edición de muestra',cliente:'Cliente de prueba',
+      estado:'progreso',metros:180,costoMaterial:240,horas:6,detalle:35,
+      notas:'Registro de prueba con notas suficientemente largas para revisar el recorte de la tarjeta y la información completa en Ver más.',
+      colors:[{name:'Rosa',hex:'#ff8fab',type:'primario'},{name:'Verde',hex:'#6bcb77',type:'secundario'}],
+      extras:['Ojos de seguridad','Relleno siliconado'],tags:['pedido','regalo'],photos:[],
+      suggestedPrice:600,fecha:now,
+    },
+    {
+      id:'demo-project-002',nombre:'Manta de granny squares multicolor para habitación infantil',
+      cliente:'Familia de muestra',estado:'pendiente',metros:320,costoMaterial:480,horas:12,detalle:30,
+      notas:'Ejemplo de proyecto pendiente con varios colores y una descripción larga para comprobar el diseño uniforme de las tarjetas.',
+      colors:[{name:'Azul',hex:'#4d9de0',type:'primario'},{name:'Amarillo',hex:'#f9d423',type:'secundario'}],
+      extras:['Borde tejido'],tags:['urgente'],photos:[],fecha:now-60000,
+    },
+    {
+      id:'demo-project-003',nombre:'Osito mini',cliente:'Sin asignar',estado:'terminado',
+      metros:45,costoMaterial:90,horas:3,detalle:25,notas:'Ejemplo breve de proyecto terminado.',
+      colors:[{name:'Café',hex:'#8b5e3c',type:'primario'}],extras:[],tags:['regalo'],photos:[],
+      soldPrice:240,tiempoReal:3,notasFinales:'Listo para entregar.',fecha:now-120000,fechaFin:now-30000,
+    },
+  ];
+  const sampleYarns=[
+    {id:'demo-yarn-001',nombre:'Algodón suave para amigurumi',color:'Rosa',colorHex:'#ff8fab',gramaje:100,cantidad:4,level:75},
+    {id:'demo-yarn-002',nombre:'Acrílico azul cielo',color:'Azul',colorHex:'#4d9de0',gramaje:150,cantidad:2,level:50},
+    {id:'demo-yarn-003',nombre:'Estambre amarillo (muestra)',color:'Amarillo',colorHex:'#f9d423',gramaje:100,cantidad:1,level:25},
+  ];
+  const addedProjects=sampleProjects.filter(sample=>!state.projects.some(item=>item.id===sample.id));
+  const addedYarns=sampleYarns.filter(sample=>!state.yarns.some(item=>item.id===sample.id));
+  if(!addedProjects.length&&!addedYarns.length) {
+    showToast('Los datos de prueba ya están agregados');
+    return;
+  }
+
+  const previousProjects=state.projects;
+  const nextProjects=[...addedProjects,...previousProjects];
+  const nextYarns=[...addedYarns,...state.yarns];
+  if(!save(SK.projects,nextProjects))return;
+  if(!save(SK.yarns,nextYarns)) {
+    if(!save(SK.projects,previousProjects)) {
+      state.projects=nextProjects;
+      renderProjects();
+      showToast('Los proyectos de prueba se guardaron, pero no se pudieron guardar los estambres.','error');
+    }
+    return;
+  }
+
+  state.projects=nextProjects;
+  state.yarns=nextYarns;
+  renderProjects();
+  renderYarns();
+  showToast(`✅ Se agregaron ${addedProjects.length} proyectos y ${addedYarns.length} estambres de prueba`,'success');
+}
+
 function initEvents() {
 
   setupPatternToolbars();
   initColorAddDialog();
+  document.getElementById('add-test-data-btn')?.addEventListener('click',addTestData);
+
+  document.querySelectorAll('.topbar-nav .nav-group > summary, .topbar-nav .nav-item').forEach(button=>{
+    button.addEventListener('click',()=>replayNavButtonAnimation(button));
+  });
+  document.querySelectorAll('.topbar-nav .nav-group > summary').forEach(summary=>{
+    summary.addEventListener('click',event=>{
+      event.preventDefault();
+      const group=summary.parentElement;
+      if(group.classList.contains('nav-closing')) {
+        openNavGroup(group);
+        return;
+      }
+      if(group.open) {
+        closeNavGroup(group);
+        return;
+      }
+      const openGroup=document.querySelector('.topbar-nav .nav-group[open]');
+      if(openGroup&&openGroup!==group)closeNavGroup(openGroup,()=>openNavGroup(group));
+      else openNavGroup(group);
+    });
+  });
 
   // Navegación sidebar
   document.querySelectorAll('.nav-item[data-page]').forEach(b=>{
@@ -110,6 +254,13 @@ function initEvents() {
     if(!editor?.innerText.trim()){showToast('⚠️ Escribe el patrón primero','error');return;}
     exportPatternAsPDF(titulo,editor.innerHTML);
   });
+
+  document.getElementById('project-next-btn')?.addEventListener('click',()=>moveProjectWizardStep(1));
+  document.getElementById('project-prev-btn')?.addEventListener('click',()=>moveProjectWizardStep(-1));
+  document.addEventListener('click',handleProjectStatusMenuClick);
+  document.addEventListener('keydown',handleProjectStatusMenuKeydown);
+  document.addEventListener('scroll',()=>closeProjectStatusMenu(false),true);
+  window.addEventListener('resize',()=>closeProjectStatusMenu(false));
 
   // GUARDAR PROYECTO
   document.getElementById('save-proyecto-btn')?.addEventListener('click',()=>{

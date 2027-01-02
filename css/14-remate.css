@@ -17,6 +17,19 @@
 .settings-tab:focus-visible { outline: 3px solid var(--color-accent-soft); outline-offset: 2px; }
 .settings-panel { display: flex; flex-direction: column; gap: var(--space-4); }
 .settings-panel[hidden] { display: none; }
+.project-card-footer .project-card-actions button { flex: 1 1 0 !important; }
+.project-card-footer > .project-details-btn { flex: 0 0 auto !important; white-space: normal; }
+#projects-grid .project-card { height: 506px; min-height: 506px; }
+#projects-grid .project-card-footer { height: 94px; flex: 0 0 94px; padding: 6px var(--space-4); gap: 6px; flex-wrap: nowrap; box-sizing: border-box; }
+#projects-grid .project-card-actions { height: 34px; min-height: 34px; flex: 0 0 34px; align-items: stretch; }
+#projects-grid .project-card-actions > button { height: 34px; min-height: 34px; overflow: hidden; text-overflow: ellipsis; }
+#projects-grid .project-card-actions-single > .btn-delete-proj { width: 100%; flex: 1 1 100% !important; }
+#projects-grid .project-card-actions .btn-finish,
+#projects-grid .project-card-actions .btn-delete-proj { border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 800; transition: filter var(--transition), transform var(--transition); }
+#projects-grid .project-card-actions > button:hover { filter: brightness(.97); transform: translateY(-1px); }
+#projects-grid .project-details-btn { height: 34px; min-height: 34px; flex: 0 0 34px !important; }
+.yarn-card-actions button { padding: var(--space-2) !important; }
+.yarn-card-actions .btn-danger { min-width: 32px; }
 @media (max-width: 520px) {
   .settings-tab { flex: 1 1 100%; text-align: left; }
 }

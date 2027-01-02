@@ -51,7 +51,7 @@ details > summary::-webkit-details-marker { display: none; }
 details[open] > summary { margin-bottom: var(--space-2); }
 
 /* ═══ RESPONSIVE: quote-layout en móvil ══════════════════ */
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   #quote-layout {
     grid-template-columns: 1fr !important;
   }

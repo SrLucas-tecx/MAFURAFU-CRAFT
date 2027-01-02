@@ -1,4 +1,16 @@
 /* SPRINT 4 · pestañas del cotizador */
+.tab-object-enter {
+  animation: tabObjectEnter 600ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) 1 backwards;
+  animation-delay: calc(var(--entry-order, 0) * 90ms);
+}
+@keyframes tabObjectEnter {
+  from { transform: translateX(-24px) scale(.98); opacity: 0; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-object-enter { animation: none !important; }
+}
+
 .q-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); border-bottom: 2px solid var(--color-border); padding-bottom: var(--space-2); }
 .q-tab { display: flex; align-items: center; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); }
 .q-tab button, .q-tab-new { background: none; color: var(--color-text-muted); font-weight: 700; font-size: var(--fs-sm); padding: var(--space-2) var(--space-3); }

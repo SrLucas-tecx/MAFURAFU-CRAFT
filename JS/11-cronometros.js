@@ -91,7 +91,12 @@ async function addTimer() {
 function initTimersTicker() {
   if(timerRenderId)clearInterval(timerRenderId);
   timerRenderId=setInterval(()=>{
-    if(state.ui.currentPage==='cronometros'&&state.timers.some(timer=>timer.running))renderTimers();
+    if(state.ui.currentPage!=='cronometros'||!state.timers.some(timer=>timer.running))return;
+    document.querySelectorAll('#timers-grid .timer-card').forEach(card=>{
+      const timer=state.timers.find(item=>item.id===card.dataset.timerId);
+      const display=card.querySelector('.timer-display');
+      if(timer&&display)display.textContent=formatTimerTime(timerSeconds(timer));
+    });
   },1000);
 }
 

@@ -9,6 +9,97 @@ function escHtml(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
+const RECORD_FIELD_LABELS = {
+  id:'Identificador', nombre:'Nombre', cliente:'Cliente', estado:'Estado', fecha:'Fecha',
+  metros:'Metros', costoMaterial:'Costo de materiales', horas:'Horas', detalle:'Margen',
+  notas:'Notas', colors:'Colores', extras:'Extras', tags:'Etiquetas', photos:'Fotos',
+  suggestedPrice:'Precio sugerido', soldPrice:'Precio de venta', totalCost:'Costo total',
+  fechaFin:'Fecha de finalización', tiempoReal:'Tiempo real', notasFinales:'Notas finales',
+  color:'Color', colorHex:'Código del color', gramaje:'Gramaje (g)', cantidad:'Cantidad',
+  level:'Nivel restante', categoria:'Categoría',
+};
+
+function recordFieldLabel(key) {
+  return RECORD_FIELD_LABELS[key]||key.replace(/([A-Z])/g,' $1').replace(/^./,letter=>letter.toUpperCase());
+}
+
+function recordColorsListHtml(colors) {
+  return colors.map(color=>{
+    const entry=color&&typeof color==='object'?color:{name:color};
+    const name=String(entry.name||'Color');
+    const hex=normHex(entry.hex||getHex(name))||'#777777';
+    const type=entry.type==='secundario'?'Secundario':'Primario';
+    return `<div class="record-detail-color-row"><span class="record-detail-color-swatch" style="background-color:${hex}" aria-hidden="true"></span><span class="record-detail-color-info"><strong>${escHtml(name)}</strong><small>${type} · ${hex}</small></span></div>`;
+  }).join('');
+}
+
+function recordDetailValue(value,key='') {
+  if(value===null||value===undefined||value==='')return '<span class="record-detail-empty">Sin dato</span>';
+  if(typeof value==='string'&&['notas','notasFinales'].includes(key)) {
+    return `<button type="button" class="record-detail-text-toggle" data-record-text-key="${escHtml(key)}" aria-haspopup="dialog" aria-controls="modal-record-text"><span>📝 Ver ${escHtml(recordFieldLabel(key).toLowerCase())}</span><span class="record-detail-popup-chevron" aria-hidden="true">›</span></button>`;
+  }
+  if(key==='colors'&&Array.isArray(value)) {
+    if(!value.length)return '<span class="record-detail-empty">Sin colores</span>';
+    return `<button type="button" class="record-detail-colors-toggle" aria-haspopup="dialog" aria-controls="modal-record-colors"><span>🧶 Ver colores</span><span class="record-detail-color-count">${value.length}</span><span class="record-detail-popup-chevron" aria-hidden="true">›</span></button>`;
+  }
+  if(key==='photos'&&Array.isArray(value)) {
+    if(!value.length)return '<span class="record-detail-empty">Sin fotos</span>';
+    return `<div class="record-detail-photos">${value.map((src,index)=>{
+      const source=String(src);
+      if(!/^(data:image\/|https?:\/\/)/i.test(source))return `<span>Foto ${index+1} no disponible</span>`;
+      return `<img src="${escHtml(source)}" alt="Foto ${index+1} del registro">`;
+    }).join('')}</div>`;
+  }
+  if(Array.isArray(value)) {
+    if(!value.length)return '<span class="record-detail-empty">Sin elementos</span>';
+    return `<ul>${value.map(item=>`<li>${recordDetailValue(item)}</li>`).join('')}</ul>`;
+  }
+  if(typeof value==='object') {
+    return `<dl class="record-detail-nested">${Object.entries(value).map(([field,item])=>`<div><dt>${escHtml(recordFieldLabel(field))}</dt><dd>${recordDetailValue(item,field)}</dd></div>`).join('')}</dl>`;
+  }
+  const display=(['fecha','fechaFin'].includes(key)&&typeof value==='number')
+    ?new Date(value).toLocaleString('es-MX')
+    :String(value);
+  return `<span>${escHtml(display)}</span>`;
+}
+
+function openRecordDetails(title,record) {
+  const modal=document.getElementById('modal-record-details');
+  const titleElement=document.getElementById('record-details-title');
+  const body=document.getElementById('record-details-body');
+  if(!modal||!titleElement||!body)throw new Error('No se encontró el modal de detalles.');
+  if(!record||typeof record!=='object')throw new Error('No se encontró la información del registro.');
+  titleElement.textContent=title;
+  body.innerHTML=`<dl class="record-detail-list">${Object.entries(record).map(([key,value])=>`<div class="record-detail-item"><dt>${escHtml(recordFieldLabel(key))}</dt><dd>${recordDetailValue(value,key)}</dd></div>`).join('')}</dl>`;
+  body.querySelectorAll('.record-detail-colors-toggle').forEach(button=>button.addEventListener('click',()=>{
+    const colorsModal=document.getElementById('modal-record-colors');
+    const colorsTitle=document.getElementById('record-colors-title');
+    const colorsDescription=document.getElementById('record-colors-description');
+    const colorsList=document.getElementById('record-colors-list');
+    if(!colorsModal||!colorsTitle||!colorsDescription||!colorsList)throw new Error('No se encontró el popup de colores.');
+    const colors=Array.isArray(record.colors)?record.colors:[];
+    colorsTitle.textContent=colors.length===1?'Color del registro':'Colores del registro';
+    colorsDescription.textContent=`${colors.length} colores guardados · ${record.nombre||'Registro'}`;
+    colorsList.innerHTML=recordColorsListHtml(colors);
+    modal.setAttribute('aria-hidden','true');
+    openModal('modal-record-colors');
+  }));
+  body.querySelectorAll('.record-detail-text-toggle').forEach(button=>button.addEventListener('click',()=>{
+    const textModal=document.getElementById('modal-record-text');
+    const textTitle=document.getElementById('record-text-title');
+    const textDescription=document.getElementById('record-text-description');
+    const textContent=document.getElementById('record-text-content');
+    if(!textModal||!textTitle||!textDescription||!textContent)throw new Error('No se encontró el popup de texto.');
+    const key=button.dataset.recordTextKey;
+    textTitle.textContent=recordFieldLabel(key);
+    textDescription.textContent=record.nombre?`Información de ${record.nombre}`:'Información del registro';
+    textContent.textContent=String(record[key]??'');
+    modal.setAttribute('aria-hidden','true');
+    openModal('modal-record-text');
+  }));
+  openModal('modal-record-details');
+}
+
 function isLight(hex='#fff') {
   const c=(hex||'#fff').replace('#','');
   if(c.length<6)return true;

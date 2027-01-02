@@ -29,7 +29,13 @@
   transition: transform var(--transition), box-shadow var(--transition);
   border: 1.5px solid var(--color-border);
   border-left: 5px solid var(--yarn-color, var(--color-accent));
+  animation: t16BlockRise 700ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
 }
+.carousel-card:nth-child(2) { animation-delay: 70ms; }
+.carousel-card:nth-child(3) { animation-delay: 140ms; }
+.carousel-card:nth-child(4) { animation-delay: 210ms; }
+.carousel-card:nth-child(5) { animation-delay: 280ms; }
+.carousel-card:nth-child(6) { animation-delay: 350ms; }
 .carousel-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .carousel-card-thumb { height: 110px; background: var(--color-surface-alt); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
 .carousel-card-body { padding: var(--space-3) var(--space-4); }
@@ -53,7 +59,14 @@
   display: flex;
   flex-direction: column;
   transition: transform var(--transition), box-shadow var(--transition);
+  animation: t16BlockRise 700ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
 }
+.pattern-card:nth-child(2) { animation-delay: 70ms; }
+.pattern-card:nth-child(3) { animation-delay: 140ms; }
+.pattern-card:nth-child(4) { animation-delay: 210ms; }
+.pattern-card:nth-child(5) { animation-delay: 280ms; }
+.pattern-card:nth-child(6) { animation-delay: 350ms; }
+.pattern-card:nth-child(n+7) { animation-delay: 350ms; }
 .pattern-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
 .card-video { position: relative; padding-top: 56.25%; background: #000; overflow: hidden; }
 .card-video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
@@ -90,3 +103,21 @@
 .catalog-empty { grid-column: 1 / -1; text-align: center; padding: var(--space-12) var(--space-4); color: var(--color-text-muted); }
 .catalog-empty-icon { font-size: 3.5rem; margin-bottom: var(--space-4); display: block; }
 .catalog-empty h3 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 800; margin-bottom: var(--space-2); color: var(--color-text); }
+
+@keyframes t16BlockRise {
+  from {
+    transform: translateY(14px) scale(0.92);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-card,
+  .pattern-card {
+    animation: none;
+  }
+}

@@ -86,12 +86,10 @@
         Cronómetros
       </button>
       </div></details>
-      <details class="nav-group" name="menu"><summary>Ajustes</summary><div class="nav-drop">
         <button class="nav-item" data-page="personalizar">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.19 14.69l-3.11-3.11a5 5 0 0 0-7.07-7.07L7 6.41a10 10 0 0 1 12.07-1.48z"/></svg>
-        Personalizar
+        Ajustes
       </button>
-      </div></details>
       </nav>
       <div class="topbar-tools">
         <button class="btn-icon" id="dark-mode-btn" title="Modo claro u oscuro">🌙</button>
@@ -208,14 +206,21 @@
         <div class="section-header">
           <h2 class="section-title">💲 Cotizador de precios</h2>
         </div>
+        <div id="quote-workspace">
         <div class="q-tabs" id="q-tabs"></div>
-        <div style="display:grid;gap:var(--space-6);grid-template-columns:1fr 1fr;max-width:900px" id="quote-layout">
+        <div id="quote-layout">
           <!-- Formulario -->
-          <div class="quote-card">
-            <h3 style="font-family:var(--font-display);font-weight:800;font-size:var(--fs-md)">Datos del proyecto</h3>
+          <div class="quote-card quote-form-card">
+            <h3 class="quote-form-title">Datos del proyecto</h3>
+            <div class="quote-step-progress">
+              <span id="quote-step-label">Paso 1 de 5 · Mano de obra</span>
+              <div class="quote-step-track" role="progressbar" aria-label="Progreso de la cotización" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+                <span id="quote-step-progress"></span>
+              </div>
+            </div>
 
             <!-- 1. TIEMPOS / MANO DE OBRA -->
-            <div class="quote-block">
+            <div class="quote-block" data-quote-step="1">
               <div class="quote-block-title">⏱️ 1. Tiempos (mano de obra)</div>
               <div class="form-row-2">
                 <div class="form-group">
@@ -241,7 +246,7 @@
             </div>
 
             <!-- 2. ESTAMBRE / HILO -->
-            <div class="quote-block">
+            <div class="quote-block" data-quote-step="2" hidden>
               <div class="quote-block-title">🧶 2. Estambre / hilo</div>
               <div class="form-group">
                 <label class="form-label">¿Cómo quieres calcularlo?</label>
@@ -302,16 +307,16 @@
             </div>
 
             <!-- 3. OTROS INSUMOS -->
-            <div class="quote-block">
+            <div class="quote-block" data-quote-step="3" hidden>
               <div class="quote-block-title">📦 3. Otros insumos</div>
-              <p class="form-hint" style="margin-top:0">Ojitos, relleno, cajas, listones… Se cobra solo la parte que usaste del paquete.</p>
+              <p class="form-hint" style="margin-top:0">Elige un material guardado o crea uno nuevo. «Guardar» conserva el nombre y los datos del paquete para otras cotizaciones.</p>
               <div id="q-insumos-list"></div>
               <button type="button" class="btn-secondary" id="q-add-insumo-btn" style="font-size:var(--fs-xs);width:100%">+ Agregar insumo</button>
               <div class="quote-block-result">Costo insumos: <strong id="qr-insumos">$0.00</strong></div>
             </div>
 
             <!-- 4. COSTOS FIJOS -->
-            <div class="quote-block">
+            <div class="quote-block" data-quote-step="4" hidden>
               <div class="quote-block-title">⚡ 4. Costos fijos / desgaste</div>
               <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">Costos fijos / desgaste (MXN)</label>
@@ -321,7 +326,7 @@
             </div>
 
             <!-- 5. GANANCIA Y COMISIONES -->
-            <div class="quote-block">
+            <div class="quote-block" data-quote-step="5" hidden>
               <div class="quote-block-title">💰 5. Ganancia y comisiones</div>
               <div class="form-row-2">
                 <div class="form-group" style="margin-bottom:0">
@@ -334,18 +339,26 @@
                 </div>
               </div>
               <p class="form-hint">La comisión se absorbe en el precio, para que la ganancia no se te vaya en el cobro con terminal o Etsy.</p>
+              <div class="form-group">
+                <label class="form-label">Precio de venta real (si ya tiene uno)</label>
+                <input class="form-input q-calc" type="number" id="q-real-price" placeholder="Opcional" min="0" step="1"/>
+              </div>
             </div>
-
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Precio de venta real (si ya tiene uno)</label>
-              <input class="form-input q-calc" type="number" id="q-real-price" placeholder="Opcional" min="0" step="1"/>
+            <div class="quote-step-actions">
+              <button type="button" class="btn-secondary" id="cancel-quote-btn">Cancelar</button>
+              <div class="quote-step-controls">
+                <button type="button" class="btn-secondary" id="quote-prev-btn" hidden>← Atrás</button>
+                <span id="quote-step-count" aria-live="polite">Paso 1 de 5</span>
+                <button type="button" class="btn-primary" id="quote-next-btn">Siguiente →</button>
+                <button type="button" class="btn-primary" id="save-quote-btn" hidden>Guardar cotización</button>
+              </div>
             </div>
           </div>
 
           <!-- Resultado -->
-          <div class="quote-result-box" id="quote-result-box" style="align-self:start;position:sticky;top:80px">
+          <div class="quote-result-box" id="quote-result-box">
             <div class="quote-result-title">PRECIO FINAL AL PÚBLICO</div>
-            <div class="quote-result-price" id="quote-price">$0.00</div>
+            <div class="quote-result-price" id="quote-price" aria-live="polite">$0.00</div>
             <div class="quote-breakdown" id="quote-breakdown">
               <div class="quote-line"><span>Mano de obra</span><span id="ql-labor">$0</span></div>
               <div class="quote-line"><span>Estambre</span><span id="ql-yarn">$0</span></div>
@@ -358,13 +371,16 @@
               <div class="quote-line total"><span>Precio final al público</span><span id="ql-total">$0</span></div>
               <div class="quote-line" id="ql-gain-row" style="display:none"><span>Ganancia vs. precio real</span><span id="ql-gain" class="price-gain">$0</span></div>
             </div>
-            <button class="btn-primary" id="save-quote-btn" style="width:100%;margin-top:var(--space-4)">Guardar cotización</button>
           </div>
+        </div>
         </div>
 
         <!-- Lista de cotizaciones guardadas -->
-        <div style="margin-top:var(--space-8)">
-          <div class="section-header"><h2 class="section-title">📋 Cotizaciones guardadas</h2></div>
+        <div class="quotes-saved-section" id="quotes-list-section">
+          <div class="section-header">
+            <h2 class="section-title">📋 Cotizaciones guardadas</h2>
+            <button type="button" class="btn-primary" id="new-quote-btn">+ Nueva cotización</button>
+          </div>
           <div class="cards-grid" id="quotes-grid"></div>
         </div>
       </section>
@@ -439,113 +455,197 @@
       <!-- ═══ PÁGINA: DISEÑO 3D ═══ -->
       <section class="page-section" id="page-crochet3d">
         <div class="section-header"><h2 class="section-title">🧶 Diseño 3D</h2></div>
-        <div class="c3d-layout">
-          <div>
-            <div class="c3d-barra">
-              <input class="form-input" id="c3d-nombre" maxlength="60" placeholder="Nombre del diseño" aria-label="Nombre del diseño"/>
-              <button type="button" class="btn-primary" id="c3d-guardar">Guardar</button>
-              <button type="button" class="btn-secondary" id="c3d-nuevo">Nuevo</button>
-            </div>
-            <div class="c3d-barra">
-              <select class="form-select" id="c3d-idioma" aria-label="Notación">
-                <option value="es">Español (pb, aum, dism)</option>
-                <option value="us">Inglés US (sc, inc, dec)</option>
-                <option value="uk">Inglés UK (dc, inc, dec)</option>
-              </select>
-              <button type="button" class="btn-secondary" id="c3d-ejemplo">Cargar ejemplo</button>
-            </div>
-            <div class="c3d-barra" id="c3d-piezas"></div>
-            <div class="c3d-barra">
-              <input class="form-input" id="c3d-pieza-nombre" maxlength="30" aria-label="Nombre de la pieza"/>
-              <button type="button" class="btn-secondary" id="c3d-pieza-nueva">+ Pieza</button>
-              <button type="button" class="btn-secondary" id="c3d-pieza-copia">Duplicar</button>
-              <button type="button" class="btn-danger" id="c3d-pieza-borrar">Quitar pieza</button>
-            </div>
-            <details class="c3d-det"><summary>▸ Importar modelo 3D (STL u OBJ)</summary>
-              <div class="c3d-barra">
-                <label>Ancho máximo en puntos <input class="form-input c3d-num" type="number" id="c3d-ancho" min="12" max="120" step="6" value="36"/></label>
-                <select class="form-select" id="c3d-eje" aria-label="Eje vertical">
-                  <option value="auto">Eje vertical automático</option>
-                  <option value="0">Vertical: X</option>
-                  <option value="1">Vertical: Y</option>
-                  <option value="2">Vertical: Z</option>
-                </select>
-                <label class="btn-secondary">Elegir archivo<input type="file" id="c3d-archivo" accept=".stl,.obj" hidden/></label>
-              </div>
-              <p class="form-hint">Funciona mejor con esferas, conos y cilindros. Brazos y orejas van en archivos separados.</p>
-              <p class="form-hint" id="c3d-import-estado" aria-live="polite"></p>
-            </details>
-            <details class="c3d-det"><summary>▸ Bloques</summary>
-              <ol class="c3d-bloques" id="c3d-bloques"></ol>
-              <div class="c3d-barra">
-                <button type="button" class="btn-secondary" data-bloque="aum">+ Aumentar</button>
-                <button type="button" class="btn-secondary" data-bloque="recta">+ Recta</button>
-                <button type="button" class="btn-secondary" data-bloque="dism">+ Disminuir</button>
-              </div>
-            </details>
-            <textarea class="form-textarea c3d-texto" id="c3d-texto" aria-label="Patrón, una vuelta por línea" placeholder="Una vuelta por línea:&#10;6 pb en am&#10;6 aum&#10;(1 pb, 1 aum) x6" spellcheck="false"></textarea>
+        <div class="c3d-document-bar">
+          <label class="c3d-document-name" for="c3d-nombre">
+            <span>Nombre del diseño</span>
+            <input class="form-input" id="c3d-nombre" maxlength="60" placeholder="Ej. Pulpo amigurumi" aria-label="Nombre del diseño"/>
+          </label>
+          <div class="c3d-document-actions">
+            <button type="button" class="btn-primary" id="c3d-guardar">Guardar diseño</button>
+            <button type="button" class="btn-secondary" id="c3d-nuevo">Nuevo</button>
           </div>
-          <div>
-            <p class="c3d-estado" id="c3d-estado" aria-live="polite"></p>
-            <ul class="c3d-errores" id="c3d-errores"></ul>
-            <table class="c3d-tabla">
-              <thead><tr><th>Vuelta</th><th>Puntos</th><th>Estado</th></tr></thead>
-              <tbody id="c3d-vueltas"></tbody>
-            </table>
+          <div class="c3d-notation">
+            <label for="c3d-idioma">Notación</label>
+            <select class="form-select" id="c3d-idioma" aria-label="Notación">
+              <option value="es">Español · pb, aum, dism</option>
+              <option value="us">Inglés US · sc, inc, dec</option>
+              <option value="uk">Inglés UK · dc, inc, dec</option>
+            </select>
           </div>
+          <button type="button" class="btn-secondary c3d-example-btn" id="c3d-ejemplo">Cargar ejemplo</button>
         </div>
-        <div class="c3d-3d">
-          <h3>Vista 3D</h3>
-          <p class="form-hint" id="c3d-leyenda" hidden>Tensión estimada: azul flojo, verde óptimo, rojo apretado.</p>
-          <div class="c3d-visor" id="c3d-visor"><p class="c3d-aviso" id="c3d-aviso" aria-live="polite"></p></div>
-          <div class="c3d-controles">
-            <input class="c3d-largo" type="range" id="c3d-desliza" min="0" max="0" value="0" aria-label="Vuelta visible"/>
-            <strong id="c3d-vuelta"></strong>
-          </div>
-          <div class="c3d-controles"><label>X <input class="form-input c3d-num" type="number" data-mover="pos:0" step="1"/></label><label>Y <input class="form-input c3d-num" type="number" data-mover="pos:1" step="1"/></label><label>Z <input class="form-input c3d-num" type="number" data-mover="pos:2" step="1"/></label><label>Giro X <input class="form-input c3d-num" type="number" data-mover="rot:0" step="15"/></label><label>Giro Y <input class="form-input c3d-num" type="number" data-mover="rot:1" step="15"/></label><label>Giro Z <input class="form-input c3d-num" type="number" data-mover="rot:2" step="15"/></label></div>
-          <div class="c3d-controles">
-            <select class="form-select" id="c3d-herramienta" aria-label="Al tocar un punto">
-              <option value="camara">Al tocar: nada</option>
-              <option value="pintar">Al tocar: pintar punto</option>
-              <option value="ojo">Al tocar: poner ojo</option>
-              <option value="boton">Al tocar: poner botón</option>
-              <option value="quitar">Al tocar: quitar</option>
-            </select>
-            <select class="form-select" id="c3d-acabado" aria-label="Acabado del estambre">
-              <option value="algodon">Algodón</option>
-              <option value="acrilico">Acrílico</option>
-              <option value="chenilla">Chenilla</option>
-            </select>
-            <select class="form-select" id="c3d-calidad" aria-label="Calidad">
-              <option value="detallado">Calidad: detallada</option>
-              <option value="ligero">Calidad: ligera</option>
-            </select>
-            <select class="form-select" id="c3d-tam" aria-label="Tamaño de ojos y botones">
-              <option value="0.8">Ojos y botones chicos</option>
-              <option value="1" selected>Ojos y botones medianos</option>
-              <option value="1.5">Ojos y botones grandes</option>
-            </select>
-            <button type="button" class="btn-primary" id="c3d-png">Imagen PNG</button>
-            <button type="button" class="btn-secondary" id="c3d-glb">Exportar GLB</button>
-            <button type="button" class="btn-secondary" id="c3d-obj">Exportar OBJ</button>
-          </div>
-          <div class="c3d-controles">
-            <select class="form-select" id="c3d-pintar" aria-label="Qué pintar">
-              <option value="todo">Pintar toda la pieza</option>
-              <option value="vuelta">Pintar la vuelta del deslizador</option>
-            </select>
-            <span class="pt-colors" id="c3d-colores"></span>
-          </div>
-          <div class="c3d-controles">
-            <label>Grosor <input type="range" id="c3d-grosor" min="0.6" max="1.5" step="0.1"/></label>
-            <label>Relleno <input type="range" id="c3d-relleno" min="0" max="1" step="0.1"/></label>
-            <label><input type="checkbox" id="c3d-alambre"/> Alambre</label>
-            <label><input type="checkbox" id="c3d-resortes" checked/> Resortes</label>
-            <label><input type="checkbox" id="c3d-calor"/> Mapa de tensión</label>
-            <button type="button" class="btn-secondary" id="c3d-centrar">Centrar</button>
-            <button type="button" class="btn-secondary" id="c3d-fps">Medir fluidez</button>
-            <strong id="c3d-fps-res" aria-live="polite"></strong>
-          </div>
+
+        <div class="c3d-layout">
+          <section class="c3d-editor-panel" aria-label="Herramientas del patrón">
+            <header class="c3d-panel-heading">
+              <div><span class="c3d-eyebrow">CONSTRUCCIÓN</span><h3>Editor del diseño</h3></div>
+              <span class="c3d-panel-glyph" aria-hidden="true">⌘</span>
+            </header>
+            <div class="c3d-tabs" role="tablist" aria-label="Herramientas de diseño" data-c3d-tablist>
+              <button type="button" class="c3d-tab active" role="tab" id="c3d-tab-button-patron" aria-selected="true" aria-controls="c3d-tab-patron" data-c3d-tab="c3d-tab-patron">Patrón</button>
+              <button type="button" class="c3d-tab" role="tab" id="c3d-tab-button-piezas" aria-selected="false" aria-controls="c3d-tab-piezas" data-c3d-tab="c3d-tab-piezas" tabindex="-1">Piezas</button>
+              <button type="button" class="c3d-tab" role="tab" id="c3d-tab-button-importar" aria-selected="false" aria-controls="c3d-tab-importar" data-c3d-tab="c3d-tab-importar" tabindex="-1">Importar</button>
+              <button type="button" class="c3d-tab" role="tab" id="c3d-tab-button-bloques" aria-selected="false" aria-controls="c3d-tab-bloques" data-c3d-tab="c3d-tab-bloques" tabindex="-1">Bloques</button>
+            </div>
+
+            <section class="c3d-tab-panel" id="c3d-tab-patron" role="tabpanel" aria-labelledby="c3d-tab-button-patron">
+              <div class="c3d-pattern-status">
+                <p class="c3d-estado" id="c3d-estado" aria-live="polite"></p>
+                <ul class="c3d-errores" id="c3d-errores"></ul>
+              </div>
+              <label class="c3d-field-label" for="c3d-texto">Patrón, una vuelta por línea</label>
+              <textarea class="form-textarea c3d-texto" id="c3d-texto" aria-label="Patrón, una vuelta por línea" placeholder="6 pb en am&#10;6 aum&#10;(1 pb, 1 aum) x6" spellcheck="false"></textarea>
+              <div class="c3d-round-summary">
+                <div class="c3d-subheading"><strong>Resumen de vueltas</strong><span>Validación en vivo</span></div>
+                <div class="c3d-table-scroll">
+                  <table class="c3d-tabla">
+                    <thead><tr><th>Vuelta</th><th>Puntos</th><th>Estado</th></tr></thead>
+                    <tbody id="c3d-vueltas"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <section class="c3d-tab-panel" id="c3d-tab-piezas" role="tabpanel" aria-labelledby="c3d-tab-button-piezas" hidden>
+              <div class="c3d-subheading"><strong>Piezas del modelo</strong><span>Separa cabeza, cuerpo y accesorios</span></div>
+              <div class="c3d-piezas-strip" id="c3d-piezas"></div>
+              <div class="c3d-piece-actions">
+                <label class="c3d-field-label" for="c3d-pieza-nombre">Nombre de la pieza</label>
+                <input class="form-input" id="c3d-pieza-nombre" maxlength="30" aria-label="Nombre de la pieza" placeholder="Ej. Cabeza"/>
+                <button type="button" class="btn-secondary" id="c3d-pieza-nueva">+ Agregar pieza</button>
+                <button type="button" class="btn-secondary" id="c3d-pieza-copia">Duplicar</button>
+                <button type="button" class="btn-danger" id="c3d-pieza-borrar">Quitar pieza</button>
+              </div>
+              <div class="c3d-transform-panel">
+                <div class="c3d-subheading"><strong>Transformación</strong><span>Posición y rotación</span></div>
+                <div class="c3d-transform-grid">
+                  <label>X <input class="form-input c3d-num" type="number" data-mover="pos:0" step="1"/></label>
+                  <label>Y <input class="form-input c3d-num" type="number" data-mover="pos:1" step="1"/></label>
+                  <label>Z <input class="form-input c3d-num" type="number" data-mover="pos:2" step="1"/></label>
+                  <label>Giro X <input class="form-input c3d-num" type="number" data-mover="rot:0" step="15"/></label>
+                  <label>Giro Y <input class="form-input c3d-num" type="number" data-mover="rot:1" step="15"/></label>
+                  <label>Giro Z <input class="form-input c3d-num" type="number" data-mover="rot:2" step="15"/></label>
+                </div>
+              </div>
+            </section>
+
+            <section class="c3d-tab-panel" id="c3d-tab-importar" role="tabpanel" aria-labelledby="c3d-tab-button-importar" hidden>
+              <div class="c3d-subheading"><strong>Importar geometría</strong><span>STL o OBJ</span></div>
+              <p class="form-hint">Importa cada parte como un archivo independiente. Esferas, conos y cilindros producen los mejores resultados.</p>
+              <div class="c3d-import-grid">
+                <label class="c3d-field-label" for="c3d-ancho">Ancho máximo en puntos
+                  <input class="form-input c3d-num" type="number" id="c3d-ancho" min="12" max="120" step="6" value="36"/>
+                </label>
+                <div class="c3d-field-label"><label for="c3d-eje">Orientación del eje vertical</label>
+                  <select class="form-select" id="c3d-eje" aria-label="Eje vertical">
+                    <option value="auto">Detectar automáticamente</option>
+                    <option value="0">Eje X</option>
+                    <option value="1">Eje Y</option>
+                    <option value="2">Eje Z</option>
+                  </select>
+                </div>
+              </div>
+              <label class="c3d-file-button" for="c3d-archivo"><span aria-hidden="true">＋</span> Elegir archivo 3D<input type="file" id="c3d-archivo" accept=".stl,.obj" hidden/></label>
+              <p class="form-hint c3d-import-hint">Para brazos, orejas u otras formas complejas, importa cada pieza por separado.</p>
+              <p class="c3d-import-status" id="c3d-import-estado" aria-live="polite"></p>
+            </section>
+
+            <section class="c3d-tab-panel" id="c3d-tab-bloques" role="tabpanel" aria-labelledby="c3d-tab-button-bloques" hidden>
+              <div class="c3d-subheading"><strong>Constructor de vueltas</strong><span>Agrega bloques comunes al patrón</span></div>
+              <div class="c3d-block-actions">
+                <button type="button" class="btn-secondary" data-bloque="aum">＋ Aumentar</button>
+                <button type="button" class="btn-secondary" data-bloque="recta">＋ Recta</button>
+                <button type="button" class="btn-secondary" data-bloque="dism">－ Disminuir</button>
+              </div>
+              <ol class="c3d-bloques" id="c3d-bloques"></ol>
+            </section>
+          </section>
+
+          <section class="c3d-viewport-panel" aria-label="Vista y controles del modelo 3D">
+            <header class="c3d-viewport-heading">
+              <div><span class="c3d-eyebrow">VISTA PREVIA</span><h3>Modelo 3D</h3></div>
+              <div class="c3d-viewport-actions">
+                <span class="c3d-live-badge"><i></i> En vivo</span>
+                <button type="button" class="btn-secondary c3d-small-button" id="c3d-centrar">Centrar vista</button>
+              </div>
+            </header>
+            <p class="form-hint c3d-legend" id="c3d-leyenda" hidden>Tensión: azul flojo · verde óptimo · rojo apretado</p>
+            <div class="c3d-visor" id="c3d-visor"><p class="c3d-aviso" id="c3d-aviso" aria-live="polite"></p></div>
+            <div class="c3d-timeline">
+              <label for="c3d-desliza"><span>Recorrido del tejido</span><strong id="c3d-vuelta"></strong></label>
+              <input class="c3d-largo" type="range" id="c3d-desliza" min="0" max="0" value="0" aria-label="Vuelta visible"/>
+            </div>
+            <div class="c3d-tabs c3d-tool-tabs" role="tablist" aria-label="Propiedades del modelo" data-c3d-tablist>
+              <button type="button" class="c3d-tab active" role="tab" id="c3d-tab-button-herramientas" aria-selected="true" aria-controls="c3d-tab-herramientas" data-c3d-tab="c3d-tab-herramientas">Herramientas</button>
+              <button type="button" class="c3d-tab" role="tab" id="c3d-tab-button-pintura" aria-selected="false" aria-controls="c3d-tab-pintura" data-c3d-tab="c3d-tab-pintura" tabindex="-1">Pintura</button>
+              <button type="button" class="c3d-tab" role="tab" id="c3d-tab-button-geometria" aria-selected="false" aria-controls="c3d-tab-geometria" data-c3d-tab="c3d-tab-geometria" tabindex="-1">Geometría</button>
+            </div>
+            <section class="c3d-tool-panel" id="c3d-tab-herramientas" role="tabpanel" aria-labelledby="c3d-tab-button-herramientas">
+              <div class="c3d-control-grid">
+                <div class="c3d-field-label"><label for="c3d-herramienta">Herramienta</label>
+                  <select class="form-select" id="c3d-herramienta" aria-label="Al tocar un punto">
+                    <option value="camara">Seleccionar / orbitar</option>
+                    <option value="pintar">Pintar punto</option>
+                    <option value="ojo">Colocar ojo</option>
+                    <option value="boton">Colocar botón</option>
+                    <option value="quitar">Quitar accesorio</option>
+                  </select>
+                </div>
+                <div class="c3d-field-label"><label for="c3d-acabado">Material de estambre</label>
+                  <select class="form-select" id="c3d-acabado" aria-label="Acabado del estambre">
+                    <option value="algodon">Algodón</option>
+                    <option value="acrilico">Acrílico</option>
+                    <option value="chenilla">Chenilla</option>
+                  </select>
+                </div>
+                <div class="c3d-field-label"><label for="c3d-calidad">Calidad de vista</label>
+                  <select class="form-select" id="c3d-calidad" aria-label="Calidad">
+                    <option value="detallado">Detallada</option>
+                    <option value="ligero">Ligera</option>
+                  </select>
+                </div>
+                <div class="c3d-field-label"><label for="c3d-tam">Tamaño de accesorios</label>
+                  <select class="form-select" id="c3d-tam" aria-label="Tamaño de ojos y botones">
+                    <option value="0.8">Pequeños</option>
+                    <option value="1" selected>Medianos</option>
+                    <option value="1.5">Grandes</option>
+                  </select>
+                </div>
+              </div>
+              <div class="c3d-export-actions">
+                <button type="button" class="btn-primary" id="c3d-png">Exportar PNG</button>
+                <button type="button" class="btn-secondary" id="c3d-glb">Exportar GLB</button>
+                <button type="button" class="btn-secondary" id="c3d-obj">Exportar OBJ</button>
+              </div>
+            </section>
+            <section class="c3d-tool-panel" id="c3d-tab-pintura" role="tabpanel" aria-labelledby="c3d-tab-button-pintura" hidden>
+              <div class="c3d-paint-heading">
+                <div class="c3d-field-label"><label for="c3d-pintar">Aplicar color a</label>
+                  <select class="form-select" id="c3d-pintar" aria-label="Qué pintar">
+                    <option value="todo">Toda la pieza</option>
+                    <option value="vuelta">Vuelta visible</option>
+                  </select>
+                </div>
+                <span>Paleta de estambres</span>
+              </div>
+              <span class="pt-colors c3d-color-palette" id="c3d-colores"></span>
+            </section>
+            <section class="c3d-tool-panel" id="c3d-tab-geometria" role="tabpanel" aria-labelledby="c3d-tab-button-geometria" hidden>
+              <div class="c3d-range-grid">
+                <label>Grosor <input type="range" id="c3d-grosor" min="0.6" max="1.5" step="0.1"/></label>
+                <label>Relleno <input type="range" id="c3d-relleno" min="0" max="1" step="0.1"/></label>
+              </div>
+              <div class="c3d-toggle-grid">
+                <label><input type="checkbox" id="c3d-alambre"/> Malla de alambre</label>
+                <label><input type="checkbox" id="c3d-resortes" checked/> Definir resortes</label>
+                <label><input type="checkbox" id="c3d-calor"/> Mapa de tensión</label>
+              </div>
+              <div class="c3d-export-actions">
+                <button type="button" class="btn-secondary" id="c3d-fps">Medir fluidez</button>
+                <strong id="c3d-fps-res" aria-live="polite"></strong>
+              </div>
+            </section>
+          </section>
         </div>
         <div class="c3d-cuaderno">
           <div>
@@ -589,20 +689,26 @@
         <div class="timer-grid" id="timers-grid"></div>
       </section>
 
-      <!-- ═══ PÁGINA: PERSONALIZAR ═══ -->
+      <!-- ═══ PÁGINA: AJUSTES ═══ -->
       <section class="page-section" id="page-personalizar">
-        <div class="section-header"><h2 class="section-title">🎨 Personalizar interfaz</h2></div>
+        <div class="section-header"><h2 class="section-title">⚙️ Ajustes</h2></div>
         <div class="customize-section">
           <div class="settings-tabs" role="tablist" aria-label="Secciones de ajustes">
             <button type="button" class="settings-tab" id="settings-tab-interface" role="tab" aria-selected="true" aria-controls="settings-panel-interface" tabindex="0">🎨 Paletas e interfaz</button>
             <button type="button" class="settings-tab" id="settings-tab-colors" role="tab" aria-selected="false" aria-controls="settings-panel-colors" tabindex="-1">🧶 Gestión de colores</button>
             <button type="button" class="settings-tab" id="settings-tab-rate" role="tab" aria-selected="false" aria-controls="settings-panel-rate" tabindex="-1">⏱️ Tarifa por hora</button>
+            <button type="button" class="settings-tab" id="settings-tab-test-data" role="tab" aria-selected="false" aria-controls="settings-panel-test-data" tabindex="-1">🧪 Datos de prueba</button>
           </div>
           <div class="settings-panel" id="settings-panel-interface" role="tabpanel" aria-labelledby="settings-tab-interface">
             <div class="customize-card">
               <h3>🌈 Paletas</h3>
               <p class="form-hint">Toca una para aplicarla.</p>
               <div class="pal-grid" id="pal-grid"></div>
+            </div>
+            <div class="customize-card wallpaper-section">
+              <h3>🖼️ Fondos</h3>
+              <p class="form-hint">Elige un fondo. La vista previa se anima solo al pasar el cursor.</p>
+              <div class="wallpaper-grid" id="wallpaper-grid"></div>
             </div>
             <div class="customize-card">
               <h3>🎡 Colores a tu gusto</h3>
@@ -657,6 +763,13 @@
                 <button class="btn-primary" id="save-hour-rate-btn">Guardar</button>
               </div>
               <p class="form-hint" style="margin-top:var(--space-2)">Esta tarifa se usa como base en el cotizador. Actualiza según el salario vigente.</p>
+            </div>
+          </div>
+          <div class="settings-panel" id="settings-panel-test-data" role="tabpanel" aria-labelledby="settings-tab-test-data" hidden>
+            <div class="customize-card">
+              <h3>🧪 Datos de prueba</h3>
+              <p class="form-hint">Agrega ejemplos de proyectos y estambres para probar las tarjetas y sus detalles. Tus registros actuales no se borran ni se reemplazan; los ejemplos no se duplican al volver a pulsar.</p>
+              <button type="button" class="btn-primary" id="add-test-data-btn">Agregar datos de prueba</button>
             </div>
           </div>
         </div>
@@ -829,6 +942,16 @@
       <button class="modal-close" data-modal="modal-proyecto">✕</button>
     </div>
     <input type="hidden" id="p-edit-id" value=""/>
+    <div class="project-wizard-progress">
+      <div class="project-wizard-progress-labels">
+        <span id="project-step-label">Proyecto</span>
+        <span id="project-step-count">Paso 1 de 4</span>
+      </div>
+      <div class="project-wizard-track" role="progressbar" aria-label="Progreso del proyecto" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+        <span id="project-step-progress"></span>
+      </div>
+    </div>
+    <div class="project-wizard-step" data-project-step="1">
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Nombre del proyecto <span class="req">*</span></label>
@@ -840,50 +963,54 @@
         <datalist id="clients-datalist"></datalist>
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Estado</label>
-        <select class="form-select" id="p-estado">
-          <option value="pendiente">⏳ Pendiente</option>
-          <option value="progreso">🔧 En progreso</option>
-          <option value="terminado">✅ Terminado</option>
-          <option value="entregado">📦 Entregado</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Número de colores de estambre</label>
-        <input class="form-input" type="number" id="p-num-colors" placeholder="1" min="1" max="20" value="1"/>
-      </div>
+    <div class="form-group">
+      <label class="form-label">Estado</label>
+      <select class="form-select" id="p-estado">
+      <option value="pendiente">⏳ Pendiente</option>
+      <option value="progreso">🔧 En progreso</option>
+      <option value="terminado">✅ Terminado</option>
+      <option value="entregado">📦 Entregado</option>
+      </select>
     </div>
     <div class="form-group">
       <label class="form-label" for="p-photo-input">Foto de referencia del patrón</label>
       <div class="project-photo-picker">
-        <label class="project-photo-upload" for="p-photo-input">
-          <span>📷</span>
-          <small>Clic aquí para seleccionar imagen</small>
-        </label>
-        <input type="file" id="p-photo-input" accept="image/*" hidden/>
-        <div class="project-photo-preview" id="p-photo-preview" hidden>
-          <img id="p-photo-preview-img" alt="Vista previa del patrón"/>
-          <button type="button" class="project-photo-remove" id="p-photo-remove" title="Quitar foto" aria-label="Quitar foto">×</button>
-        </div>
+      <label class="project-photo-upload" for="p-photo-input">
+        <span>📷</span>
+        <small>Clic aquí para seleccionar imagen</small>
+      </label>
+      <input type="file" id="p-photo-input" accept="image/*" hidden/>
+      <div class="project-photo-preview" id="p-photo-preview" hidden>
+        <img id="p-photo-preview-img" alt="Vista previa del patrón"/>
+        <button type="button" class="project-photo-remove" id="p-photo-remove" title="Quitar foto seleccionada" aria-label="Quitar foto seleccionada">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3h4v1.5m2 0-.6 8.5H4.6L4 4.5m2.5 2v4m3-4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
       </div>
     </div>
-    <!-- Colores del proyecto -->
-    <div class="form-group">
+    </div>
+    <div class="project-wizard-step" data-project-step="2" hidden>
+      <div class="form-group">
+      <label class="form-label">Número de colores de estambre</label>
+      <input class="form-input" type="number" id="p-num-colors" placeholder="1" min="1" max="20" value="1"/>
+      </div>
+      <!-- Colores del proyecto -->
+      <div class="form-group">
       <label class="form-label">Colores a usar</label>
       <p class="form-hint">Marca cada color como <strong>Primario</strong> o <strong>Secundario</strong> según su uso en el proyecto.</p>
       <div id="p-colors-slots"></div>
-    </div>
-    <!-- Materiales extra -->
-    <div class="form-group">
+      </div>
+      <!-- Materiales extra -->
+      <div class="form-group">
       <label class="form-label">Materiales extra (ojitos, alambre, botones…)</label>
       <div id="p-extras-list"></div>
       <button type="button" class="btn-add-color" id="p-add-extra-btn">+ Agregar extra</button>
       <p class="form-hint">Puedes usar emojis para representar el material: 👀 ojitos · 🔗 alambre · 🪡 aguja</p>
+      </div>
     </div>
-    <!-- Datos de costo -->
-    <div class="form-row">
+    <div class="project-wizard-step" data-project-step="3" hidden>
+      <!-- Datos de costo -->
+      <div class="form-row">
       <div class="form-group">
         <label class="form-label">Metros estimados de estambre</label>
         <input class="form-input" type="number" id="p-metros" placeholder="0" min="0"/>
@@ -891,9 +1018,9 @@
       <div class="form-group">
         <label class="form-label">Costo del material (MXN)</label>
         <input class="form-input" type="number" id="p-costo-material" placeholder="0.00" min="0" step="0.01"/>
+        </div>
       </div>
-    </div>
-    <div class="form-row">
+      <div class="form-row">
       <div class="form-group">
         <label class="form-label">Horas estimadas de trabajo</label>
         <input class="form-input" type="number" id="p-horas" placeholder="0" min="0" step="0.5"/>
@@ -908,24 +1035,31 @@
           <option value="40">Demasiados det. (+40%)</option>
         </select>
       </div>
-    </div>
-    <div class="form-group">
+      </div>
+      <div class="form-group">
       <label class="form-label">Precio estimado / de venta (MXN, opcional)</label>
       <input class="form-input" type="number" id="p-precio" placeholder="Se calcula automáticamente si lo dejas vacío" min="0" step="0.01"/>
       <p class="form-hint">Déjalo vacío para que se calcule solo a partir del material, las horas y el nivel de detalle. Si escribes un valor, ese será el precio mostrado y podrás editarlo después.</p>
+      </div>
     </div>
-    <div class="form-group">
+    <div class="project-wizard-step" data-project-step="4" hidden>
+      <div class="form-group">
       <label class="form-label">Notas / descripción</label>
       <textarea class="form-textarea" id="p-notas" placeholder="Descripción, especificaciones, etc."></textarea>
-    </div>
-    <!-- Etiquetas (generadas dinámicamente por JS) -->
-    <div class="form-group">
+      </div>
+      <!-- Etiquetas (generadas dinámicamente por JS) -->
+      <div class="form-group">
       <label class="form-label">Etiquetas</label>
       <div class="color-chips-grid" id="proj-tag-selector"></div>
+      </div>
     </div>
-    <div class="form-actions">
-      <button class="btn-secondary" data-modal="modal-proyecto">Cancelar</button>
-      <button class="btn-primary" id="save-proyecto-btn">Guardar proyecto 🧶</button>
+    <div class="form-actions project-wizard-actions">
+      <button type="button" class="btn-secondary" id="project-cancel-btn" data-modal="modal-proyecto">Cancelar</button>
+      <div class="project-wizard-navigation">
+      <button type="button" class="btn-secondary" id="project-prev-btn" hidden>← Atrás</button>
+      <button type="button" class="btn-primary" id="project-next-btn">Siguiente →</button>
+      <button type="button" class="btn-primary" id="save-proyecto-btn" hidden>Guardar proyecto 🧶</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1157,6 +1291,51 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-record-details" role="dialog" aria-modal="true" aria-labelledby="record-details-title" aria-hidden="true">
+  <div class="modal-box modal-wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="record-details-title">Información del registro</h2>
+      <button type="button" class="modal-close" data-modal="modal-record-details" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="record-details-body"></div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" data-modal="modal-record-details">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay record-colors-popup-overlay" id="modal-record-colors" role="dialog" aria-modal="true" aria-labelledby="record-colors-title" aria-describedby="record-colors-description" aria-hidden="true">
+  <div class="modal-box record-colors-popup-modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="record-colors-title">Colores del registro</h2>
+        <p class="form-hint" id="record-colors-description"></p>
+      </div>
+      <button type="button" class="modal-close" data-modal="modal-record-colors" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="record-detail-colors record-colors-popup-list" id="record-colors-list"></div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" data-modal="modal-record-colors">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay record-text-popup-overlay" id="modal-record-text" role="dialog" aria-modal="true" aria-labelledby="record-text-title" aria-describedby="record-text-description" aria-hidden="true">
+  <div class="modal-box record-text-popup-modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="record-text-title">Notas</h2>
+        <p class="form-hint" id="record-text-description"></p>
+      </div>
+      <button type="button" class="modal-close" data-modal="modal-record-text" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="record-text-popup-content" id="record-text-content"></div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" data-modal="modal-record-text">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay app-dialog-overlay" id="app-dialog" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message" aria-hidden="true">
   <div class="modal-box" role="document">
     <div class="modal-header">
@@ -1227,5 +1406,6 @@
 <script src="JS/crochet3d/visor.js"></script>
 <script src="JS/crochet3d/almacen.js"></script>
 <script src="JS/crochet3d/cuaderno.js"></script>
+<script src="JS/crochet3d/interfaz.js"></script>
 </body>
 </html>

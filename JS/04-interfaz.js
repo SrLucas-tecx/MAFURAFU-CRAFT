@@ -149,6 +149,8 @@ function initSettingsTabs() {
   tabs.dataset.bound='1';
 
   const activate=tab=>{
+    const panel=document.getElementById(tab.getAttribute('aria-controls'));
+    const changed=panel?.hidden;
     tabs.querySelectorAll('[role="tab"]').forEach(button=>{
       const selected=button===tab;
       button.setAttribute('aria-selected',String(selected));
@@ -157,6 +159,7 @@ function initSettingsTabs() {
     section.querySelectorAll('.settings-panel').forEach(panel=>{
       panel.hidden=panel.id!==tab.getAttribute('aria-controls');
     });
+    if(changed)playTabObjectAnimation(panel);
   };
 
   tabs.addEventListener('click',event=>{
@@ -179,15 +182,41 @@ function initSettingsTabs() {
   });
 }
 
+let tabObjectAnimationRun=0;
+
+function playTabObjectAnimation(target) {
+  if(!target||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const run=String(++tabObjectAnimationRun);
+  [...target.children].filter(item=>!item.hidden).forEach((item,index)=>{
+    item.classList.remove('tab-object-enter');
+    item.style.setProperty('--entry-order',index);
+    item.dataset.objectAnimationRun=run;
+    const finishAnimation=event=>{
+      if(event.target!==item)return;
+      item.removeEventListener('animationend',finishAnimation);
+      item.removeEventListener('animationcancel',finishAnimation);
+      if(item.dataset.objectAnimationRun!==run)return;
+      item.classList.remove('tab-object-enter');
+      item.style.removeProperty('--entry-order');
+      delete item.dataset.objectAnimationRun;
+    };
+    item.addEventListener('animationend',finishAnimation);
+    item.addEventListener('animationcancel',finishAnimation);
+    void item.offsetWidth; // Restart when reusing the same panel elements.
+    item.classList.add('tab-object-enter');
+  });
+}
+
 /* ═══════════════════════════════════════════════════════════
    MÓDULO: NAVEGACIÓN
 ═══════════════════════════════════════════════════════════ */
 function navigateTo(page) {
+  const previousPage=state.ui.currentPage;
   state.ui.currentPage=page;
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.id===`page-${page}`));
 
-  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',cronometros:'Cronómetros',personalizar:'Personalizar',crochet3d:'Diseño 3D'};
+  const titles={tutoriales:'Tutoriales',proyectos:'Proyectos',cotizaciones:'Cotizaciones',estambres:'Estambres',materiales:'Materiales','patrones-subidos':'Patrones subidos','crear-patrones':'Crear patrones',clientes:'Clientes',cronometros:'Cronómetros',personalizar:'Ajustes',crochet3d:'Diseño 3D'};
   // Diseño 3D no usa el botón flotante
   const fab=document.getElementById('fab-btn');
   if(fab) fab.hidden=page==='crochet3d';
@@ -202,6 +231,7 @@ function navigateTo(page) {
   if(si) si.placeholder={tutoriales:'Buscar tutoriales…',proyectos:'Buscar proyectos…',cotizaciones:'Buscar cotizaciones…',estambres:'Buscar estambres…',materiales:'Buscar materiales…','patrones-subidos':'Buscar archivos…',clientes:'Buscar clientes…',cronometros:'Buscar cronómetros…',personalizar:'',crochet3d:''}[page]||'Buscar…';
 
   renderCurrentPage();
+  if(previousPage!==page)playTabObjectAnimation(document.getElementById(`page-${page}`));
 }
 
 function renderCurrentPage() {
@@ -236,17 +266,22 @@ function closeLightbox() {
 ═══════════════════════════════════════════════════════════ */
 function openModal(id) {
   const m=document.getElementById(id);
-  if(m){m.classList.add('open');document.body.style.overflow='hidden';}
+  if(m){m.setAttribute('aria-hidden','false');m.classList.add('open');document.body.style.overflow='hidden';}
 }
 function closeModal(id) {
   const m=document.getElementById(id);
   if(m) {
     m.classList.remove('open');
+    m.setAttribute('aria-hidden','true');
+    if(id==='modal-record-colors'||id==='modal-record-text') {
+      const detailsModal=document.getElementById('modal-record-details');
+      if(detailsModal?.classList.contains('open'))detailsModal.setAttribute('aria-hidden','false');
+    }
     document.body.style.overflow=document.querySelector('.modal-overlay.open')?'hidden':'';
   }
 }
 function closeAllModals() {
-  document.querySelectorAll('.modal-overlay.open').forEach(m=>{m.classList.remove('open');});
+  document.querySelectorAll('.modal-overlay.open').forEach(m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true');});
   document.body.style.overflow='';
 }
 

@@ -31,9 +31,6 @@ function renderProjects() {
     return;
   }
   grid.innerHTML=list.map(p=>renderProjectCard(p)).join('');
-  grid.querySelectorAll('.project-status-select').forEach(select=>select.addEventListener('change',()=>{
-    setProjectStatus(select.dataset.id,select.value);
-  }));
   grid.querySelectorAll('.btn-finish').forEach(b=>b.addEventListener('click',()=>{
     setProjectStatus(b.dataset.id,b.dataset.nextStatus||'terminado');
   }));
@@ -46,6 +43,10 @@ function renderProjects() {
   grid.querySelectorAll('.project-avatar img').forEach(img=>img.addEventListener('click',()=>openLightbox(img.src)));
   grid.querySelectorAll('.project-avatar-edit-btn').forEach(b=>b.addEventListener('click',()=>{
     openProjectEditModal(b.dataset.id);
+  }));
+  grid.querySelectorAll('.project-details-btn').forEach(button=>button.addEventListener('click',()=>{
+    const project=state.projects.find(item=>item.id===button.dataset.id);
+    if(project)openRecordDetails(`Información del proyecto: ${project.nombre}`,project);
   }));
 }
 
@@ -63,19 +64,109 @@ function projectStatusLabel(status) {
   return {pendiente:'Pendiente',progreso:'En progreso',terminado:'Terminado',entregado:'Entregado'}[status]||status;
 }
 
-function renderProjectCard(p) {
-  const statusOptions=[
+let openProjectStatusTrigger=null;
+let openProjectStatusMenuElement=null;
+let projectStatusMenuRun=0;
+
+function closeProjectStatusMenu(returnFocus) {
+  if(!openProjectStatusMenuElement)return;
+  const trigger=openProjectStatusTrigger;
+  openProjectStatusMenuElement.remove();
+  openProjectStatusMenuElement=null;
+  openProjectStatusTrigger=null;
+  trigger?.setAttribute('aria-expanded','false');
+  trigger?.removeAttribute('aria-controls');
+  if(returnFocus&&trigger?.isConnected)trigger.focus();
+}
+
+function openProjectStatusMenu(trigger) {
+  if(openProjectStatusTrigger===trigger) {
+    closeProjectStatusMenu(false);
+    return;
+  }
+  closeProjectStatusMenu(false);
+  const id=trigger.dataset.id;
+  const currentStatus=state.projects.find(project=>project.id===id)?.estado||'pendiente';
+  const options=[
     ['pendiente','⏳ Pendiente'],
     ['progreso','🔧 En progreso'],
     ['terminado','✅ Terminado'],
     ['entregado','📦 Entregado'],
   ];
-  const statusSelect=`<label class="project-status-control" title="Cambiar estado">
-    <span class="sr-only">Estado del proyecto</span>
-    <select class="project-status-select status-${p.estado||'pendiente'}" data-id="${p.id}">
-      ${statusOptions.map(([value,label])=>`<option value="${value}"${(p.estado||'pendiente')===value?' selected':''}>${label}</option>`).join('')}
-    </select>
-  </label>`;
+  const menu=document.createElement('div');
+  menu.className='project-status-menu';
+  menu.id=`project-status-menu-${++projectStatusMenuRun}`;
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-label','Seleccionar estado del proyecto');
+  menu.innerHTML=options.map(([value,label])=>`
+    <button type="button" class="project-status-option${value===currentStatus?' selected':''}" role="menuitemradio" aria-checked="${value===currentStatus}" data-status="${value}">
+      <span>${label}</span>${value===currentStatus?'<span class="project-status-check" aria-hidden="true">✓</span>':''}
+    </button>`).join('');
+  document.body.appendChild(menu);
+
+  openProjectStatusTrigger=trigger;
+  openProjectStatusMenuElement=menu;
+  trigger.setAttribute('aria-expanded','true');
+  trigger.setAttribute('aria-controls',menu.id);
+
+  const rect=trigger.getBoundingClientRect();
+  const width=Math.min(Math.max(rect.width,190),window.innerWidth-16);
+  menu.style.width=`${width}px`;
+  menu.style.left=`${Math.max(8,Math.min(rect.left,window.innerWidth-width-8))}px`;
+  const menuHeight=menu.getBoundingClientRect().height;
+  const top=rect.bottom+menuHeight+8>window.innerHeight?rect.top-menuHeight-6:rect.bottom+6;
+  menu.style.top=`${Math.max(8,top)}px`;
+  menu.querySelector('.project-status-option.selected')?.focus();
+}
+
+function handleProjectStatusMenuClick(event) {
+  const target=event.target instanceof Element?event.target:null;
+  if(!target)return;
+  const option=target.closest('.project-status-option');
+  if(option&&openProjectStatusMenuElement?.contains(option)) {
+    const id=openProjectStatusTrigger?.dataset.id;
+    const status=option.dataset.status;
+    closeProjectStatusMenu(false);
+    setProjectStatus(id,status);
+    [...document.querySelectorAll('.project-status-trigger')].find(button=>button.dataset.id===id)?.focus();
+    return;
+  }
+  const trigger=target.closest('.project-status-trigger');
+  if(trigger) {
+    openProjectStatusMenu(trigger);
+    return;
+  }
+  if(!target.closest('.project-status-menu'))closeProjectStatusMenu(false);
+}
+
+function handleProjectStatusMenuKeydown(event) {
+  if(!openProjectStatusMenuElement)return;
+  const options=[...openProjectStatusMenuElement.querySelectorAll('.project-status-option')];
+  const currentIndex=options.indexOf(document.activeElement);
+  if(event.key==='Escape') {
+    event.preventDefault();
+    closeProjectStatusMenu(true);
+    return;
+  }
+  let nextIndex=currentIndex;
+  if(event.key==='ArrowDown')nextIndex=(currentIndex+1)%options.length;
+  else if(event.key==='ArrowUp')nextIndex=(currentIndex-1+options.length)%options.length;
+  else if(event.key==='Home')nextIndex=0;
+  else if(event.key==='End')nextIndex=options.length-1;
+  else return;
+  event.preventDefault();
+  options[nextIndex]?.focus();
+}
+
+function renderProjectCard(p) {
+  const status=p.estado||'pendiente';
+  const statusLabels={pendiente:'⏳ Pendiente',progreso:'🔧 En progreso',terminado:'✅ Terminado',entregado:'📦 Entregado'};
+  const statusSelect=`<div class="project-status-control">
+    <button type="button" class="project-status-trigger status-${status}" data-id="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar estado, ${projectStatusLabel(status)}">
+      <span>${statusLabels[status]||projectStatusLabel(status)}</span>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>`;
   const tagHtml=(p.tags||[]).map(t=>`<span class="tag ${TAG_CLASSES[t]||'tag-custom'}">${escHtml(tagLabel(t))}</span>`).join('');
 
   let priceHtml='';
@@ -99,18 +190,20 @@ function renderProjectCard(p) {
   const extras=(p.extras||[]).map(e=>`<span class="tag tag-custom">${escHtml(e)}</span>`).join('');
   const colors=colorsChipsHtml(p.colors);
   const bodyHtml=`
-    ${p.notas?`<div style="font-size:var(--fs-xs);color:var(--color-text-muted)">${escHtml(p.notas)}</div>`:''}
-    <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center">
+    <div class="project-card-notes">${p.notas?escHtml(p.notas):'<span class="project-card-placeholder">Sin notas</span>'}</div>
+    <div class="project-card-chips">
       ${colors}${extras}${tagHtml}
     </div>
-    <div style="font-size:var(--fs-xs);color:var(--color-text-muted)">
+    <div class="project-card-measures">
       ${p.metros?`📏 ${p.metros} m · `:''}${p.costoMaterial?`💰 Material: ${formatMXN(p.costoMaterial)} · `:''}${p.horas?`⏱ ${p.horas} h`:''}
     </div>
     ${priceHtml}`;
-  let leftBtn='<span style="flex:1"></span>';
-  if(p.estado!=='terminado'&&p.estado!=='entregado') leftBtn=`<button class="btn-success btn-finish" data-id="${p.id}" data-next-status="terminado" style="font-size:var(--fs-xs);flex:1">✅ Marcar terminado</button>`;
-  else if(p.estado==='terminado') leftBtn=`<button class="btn-secondary btn-finish" data-id="${p.id}" data-next-status="entregado" style="font-size:var(--fs-xs);flex:1">📦 Marcar entregado</button>`;
-  const footerHtml=`${leftBtn}<button class="btn-danger btn-delete-proj" data-id="${p.id}" style="font-size:var(--fs-xs);flex:1">🗑 Eliminar</button>`;
+  let leftBtn='';
+  let actionClass='project-card-actions';
+  if(p.estado!=='terminado'&&p.estado!=='entregado') leftBtn=`<button class="btn-success btn-finish" data-id="${p.id}" data-next-status="terminado">✅ Marcar terminado</button>`;
+  else if(p.estado==='terminado') leftBtn=`<button class="btn-secondary btn-finish" data-id="${p.id}" data-next-status="entregado">📦 Marcar entregado</button>`;
+  else actionClass+=' project-card-actions-single';
+  const footerHtml=`<div class="${actionClass}">${leftBtn}<button class="btn-danger btn-delete-proj" data-id="${p.id}">🗑 Eliminar</button></div><button type="button" class="btn-secondary project-details-btn" data-id="${p.id}">Ver más</button>`;
 
   return `<div class="project-card">
     <div class="project-card-header">
@@ -118,14 +211,16 @@ function renderProjectCard(p) {
         <div class="project-avatar">${avatarContent}</div>
         <button type="button" class="project-avatar-edit-btn" data-id="${p.id}" title="Editar proyecto">✏️</button>
       </div>
-      <div style="flex:1;min-width:0">
+      <div class="project-card-info">
         <div class="project-card-title-row">
           <span class="project-title" title="${escHtml(p.nombre)}">${escHtml(p.nombre)}</span>
-          ${statusSelect}
         </div>
-        <div style="font-size:var(--fs-xs);color:var(--color-text-muted)">${p.cliente?'👤 '+escHtml(p.cliente):''}</div>
+        ${statusSelect}
+        <div class="project-card-meta-row">
+          <div class="project-card-client">${p.cliente?'👤 '+escHtml(p.cliente):'Sin cliente'}</div>
+          <span class="project-days" title="Antigüedad">📅 ${daysSince(p.fecha)}</span>
+        </div>
       </div>
-      <span class="project-days" title="Antigüedad">📅 ${daysSince(p.fecha)}</span>
     </div>
     <div class="project-card-body">${bodyHtml}</div>
     <div class="project-card-footer">${footerHtml}</div>

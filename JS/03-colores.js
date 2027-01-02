@@ -249,15 +249,26 @@ function initColorAddDialog() {
 function renderColorPalette() {
   const pal=document.getElementById('color-palette');
   if(!pal)return;
-  pal.innerHTML='<span class="palette-label">🎨 Estambre:</span>';
+  const previousOptions=pal.querySelector('.color-options');
+  const previousScrollLeft=previousOptions?.scrollLeft||0;
+  pal.innerHTML=`<span class="palette-label">🎨 Estambre:</span>
+    <button type="button" class="color-scroll-arrow" data-step="-1" aria-label="Seleccionar color anterior" title="Color anterior">‹</button>
+    <div class="color-options" id="color-options" role="group" aria-label="Filtrar por color" tabindex="0"></div>
+    <button type="button" class="color-scroll-arrow" data-step="1" aria-label="Seleccionar color siguiente" title="Color siguiente">›</button>`;
+  const options=pal.querySelector('.color-options');
 
+  const selectColor=color=>{
+    state.ui.filterColor=color;
+    renderColorPalette();
+    renderCurrentPage();
+  };
   const mkBtn=(color,style)=>{
     const b=document.createElement('button');
     b.className='color-btn'+(state.ui.filterColor===color?' active':'');
     b.dataset.color=color; b.title=color;
     if(style) b.style.cssText=style;
-    b.addEventListener('click',()=>{ state.ui.filterColor=color; renderColorPalette(); renderCurrentPage(); });
-    pal.appendChild(b);
+    b.addEventListener('click',()=>selectColor(color));
+    options.appendChild(b);
   };
   mkBtn('Todos','background:conic-gradient(#f9d423,#ff8fab,#6bcb77,#4d9de0,#9b6dff,#f9d423)');
   allColors().forEach(({name,hex})=>mkBtn(name,`background:${hex}`));
@@ -268,7 +279,29 @@ function renderColorPalette() {
   addBtn.title='Agregar color';
   addBtn.setAttribute('aria-label','Agregar color de estambre');
   addBtn.addEventListener('click',()=>openColorEditor());
-  pal.appendChild(addBtn);
+  options.appendChild(addBtn);
+
+  const arrows=pal.querySelectorAll('.color-scroll-arrow');
+  const updateArrows=()=>{
+    const colorButtons=[...options.querySelectorAll('.color-btn:not(.color-btn-add)')];
+    const selectedIndex=colorButtons.findIndex(button=>button.dataset.color===state.ui.filterColor);
+    arrows[0].disabled=selectedIndex<=0;
+    arrows[1].disabled=selectedIndex<0||selectedIndex>=colorButtons.length-1;
+  };
+  arrows.forEach(arrow=>arrow.addEventListener('click',()=>{
+    const colorButtons=[...options.querySelectorAll('.color-btn:not(.color-btn-add)')];
+    const selectedIndex=colorButtons.findIndex(button=>button.dataset.color===state.ui.filterColor);
+    const nextIndex=selectedIndex+Number(arrow.dataset.step);
+    if(nextIndex<0||nextIndex>=colorButtons.length)return;
+    const nextColor=colorButtons[nextIndex].dataset.color;
+    selectColor(nextColor);
+    const currentOptions=pal.querySelector('.color-options');
+    const selectedButton=[...currentOptions.querySelectorAll('.color-btn:not(.color-btn-add)')]
+      .find(button=>button.dataset.color===nextColor);
+    selectedButton?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+  }));
+  options.scrollLeft=previousScrollLeft;
+  updateArrows();
 }
 
 /* ═══════════════════════════════════════════════════════════

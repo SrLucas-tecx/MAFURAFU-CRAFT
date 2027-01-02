@@ -5,11 +5,18 @@
 ═══════════════════════════════════════════════════════════ */
 let tutColorWidget=null;
 
+function tutorialHasColor(pattern,color) {
+  const colorNames=(pattern.colors&&pattern.colors.length)
+    ?pattern.colors.map(item=>item.name)
+    :[pattern.color].filter(Boolean);
+  return color==='Todos'||colorNames.includes(color);
+}
+
 function getFilteredTuts() {
   const q=state.ui.searchQuery.toLowerCase().trim();
   return state.patterns.filter(p=>{
     const colorNames=(p.colors&&p.colors.length)?p.colors.map(c=>c.name):[p.color].filter(Boolean);
-    if(state.ui.filterColor!=='Todos'&&!colorNames.includes(state.ui.filterColor))return false;
+    if(!tutorialHasColor(p,state.ui.filterColor))return false;
     if(state.ui.filterTagTut&&!(p.tags||[]).includes(state.ui.filterTagTut))return false;
     if(q&&!`${p.titulo} ${p.personaje} ${p.saga} ${colorNames.join(' ')}`.toLowerCase().includes(q))return false;
     return true;
@@ -19,8 +26,14 @@ function getFilteredTuts() {
 function renderCarousel() {
   const track=document.getElementById('carousel-track');
   if(!track)return;
-  const recent=[...state.patterns].sort((a,b)=>b.fecha-a.fecha).slice(0,6);
-  if(!recent.length){track.innerHTML='<p class="carousel-empty">Aún no hay tutoriales guardados.</p>';return;}
+  const recent=state.patterns
+    .filter(pattern=>tutorialHasColor(pattern,state.ui.filterColor))
+    .sort((a,b)=>b.fecha-a.fecha)
+    .slice(0,6);
+  if(!recent.length){
+    track.innerHTML=`<p class="carousel-empty">${state.ui.filterColor==='Todos'?'Aún no hay tutoriales guardados.':'No hay tutoriales recientes para este color.'}</p>`;
+    return;
+  }
   track.innerHTML=recent.map(p=>{
     const hex=mainColorHex(p.colors,p.color,p.colorHex);
     const embed=toEmbedUrl(p.url);

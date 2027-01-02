@@ -7,22 +7,94 @@
    este contador solo da ids únicos a los inputs. */
 let insumoSeq=0;
 
+function insumoMaterialOptions(selectedId='') {
+  const materials=[...(state.materials||[])].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));
+  return `<option value=""${selectedId?'':' selected'}>Crear insumo nuevo</option>${materials.map(material=>
+    `<option value="${escHtml(material.id)}"${String(material.id)===String(selectedId)?' selected':''}>${escHtml(material.nombre)} · ${escHtml(material.categoria||'Otro')}</option>`
+  ).join('')}`;
+}
+
+function refreshInsumoMaterialOptions() {
+  document.querySelectorAll('#q-insumos-list .insumo-material').forEach(select=>{
+    const selectedId=select.value;
+    select.innerHTML=insumoMaterialOptions(selectedId);
+    select.value=selectedId;
+  });
+}
+
+function selectInsumoMaterial(row,materialId) {
+  const material=state.materials.find(item=>String(item.id)===String(materialId));
+  if(!material)return;
+  row.querySelector('.insumo-nombre').value=material.nombre||'';
+  row.querySelector('.insumo-costo-pkg').value=material.costoPaquete??'';
+  row.querySelector('.insumo-piezas-pkg').value=material.piezasPaquete??'';
+  calcQuote();
+}
+
+function saveInsumoMaterial(row) {
+  const nombre=row.querySelector('.insumo-nombre').value.trim();
+  const rawCost=row.querySelector('.insumo-costo-pkg').value.trim();
+  const rawPieces=row.querySelector('.insumo-piezas-pkg').value.trim();
+  const costoPaquete=Number(rawCost);
+  const piezasPaquete=Number(rawPieces);
+  if(!nombre){showToast('⚠️ Escribe el nombre del insumo','error');return;}
+  if(!rawCost||!Number.isFinite(costoPaquete)||costoPaquete<0){
+    showToast('⚠️ Ingresa un costo de paquete válido','error');return;
+  }
+  if(!rawPieces||!Number.isInteger(piezasPaquete)||piezasPaquete<=0){
+    showToast('⚠️ Ingresa un número entero de piezas por paquete','error');return;
+  }
+
+  const sourceSelect=row.closest('.insumo-entry').querySelector('.insumo-material');
+  const selectedId=sourceSelect.value;
+  let material=state.materials.find(item=>String(item.id)===String(selectedId))
+    ||state.materials.find(item=>(item.nombre||'').trim().toLowerCase()===nombre.toLowerCase());
+  const updating=Boolean(material);
+  if(material){
+    material.nombre=nombre;
+    material.costoPaquete=costoPaquete;
+    material.piezasPaquete=piezasPaquete;
+  }else{
+    material={id:uid('mat'),nombre,categoria:'Otro',cantidad:0,notas:'',costoPaquete,piezasPaquete,fecha:Date.now()};
+    state.materials.unshift(material);
+  }
+  saveMaterials();
+  renderMaterials();
+  refreshInsumoMaterialOptions();
+  sourceSelect.value=String(material.id);
+  calcQuote();
+  showToast(updating?'✅ Material guardado actualizado':'✅ Insumo guardado en Materiales','success');
+}
+
 function addInsumoRow(data) {
   const list=document.getElementById('q-insumos-list');
   if(!list)return;
   const i=++insumoSeq;
-  const row=document.createElement('div');
-  row.className='insumo-row';
-  row.innerHTML=`
-    <input class="form-input q-calc insumo-nombre" type="text" placeholder="Ojitos, relleno…" value="${data?escHtml(data.nombre||''):''}"/>
-    <input class="form-input q-calc insumo-costo-pkg" type="number" placeholder="Costo paq." min="0" step="0.01" value="${data?.costoPaquete||''}"/>
-    <input class="form-input q-calc insumo-piezas-pkg" type="number" placeholder="Pzas. paq." min="0" step="1" value="${data?.piezasPaquete||''}"/>
-    <input class="form-input q-calc insumo-piezas-usadas" type="number" placeholder="Pzas. usadas" min="0" step="1" value="${data?.piezasUsadas||''}"/>
+  const entry=document.createElement('div');
+  entry.className='insumo-entry';
+  const selectedId=data?.materialId||'';
+  entry.innerHTML=`
+    <select class="form-select insumo-material" aria-label="Elegir material guardado o crear uno nuevo">
+      ${insumoMaterialOptions(selectedId)}
+    </select>
+    <div class="insumo-row">
+    <input class="form-input q-calc insumo-nombre" type="text" placeholder="Ojitos, relleno…" value="${escHtml(data?.nombre||'')}"/>
+    <input class="form-input q-calc insumo-costo-pkg" type="number" placeholder="Costo paq." min="0" step="0.01" value="${escHtml(data?.costoPaquete??'')}"/>
+    <input class="form-input q-calc insumo-piezas-pkg" type="number" placeholder="Pzas. paq." min="0" step="1" value="${escHtml(data?.piezasPaquete??'')}"/>
+    <input class="form-input q-calc insumo-piezas-usadas" type="number" placeholder="Pzas. usadas" min="0" step="1" value="${escHtml(data?.piezasUsadas??'')}"/>
     <span class="insumo-total" data-total="${i}">$0.00</span>
-    <button type="button" class="insumo-remove" title="Quitar insumo" aria-label="Quitar insumo">✕</button>`;
-  row.querySelector('.insumo-remove').addEventListener('click',()=>{row.remove();calcQuote();});
+    <button type="button" class="btn-secondary insumo-save" title="Guardar o actualizar este material">💾 Guardar</button>
+    <button type="button" class="insumo-remove" title="Quitar insumo" aria-label="Quitar insumo">✕</button>
+    </div>`;
+  const row=entry.querySelector('.insumo-row');
+  entry.querySelector('.insumo-material').addEventListener('change',event=>{
+    if(event.target.value)selectInsumoMaterial(row,event.target.value);
+  });
+  entry.querySelector('.insumo-save').addEventListener('click',()=>saveInsumoMaterial(row));
+  entry.querySelector('.insumo-remove').addEventListener('click',()=>{entry.remove();calcQuote();});
   row.querySelectorAll('.q-calc').forEach(inp=>inp.addEventListener('input',calcQuote));
-  list.appendChild(row);
+  list.appendChild(entry);
+  if(selectedId)selectInsumoMaterial(row,selectedId);
   calcQuote();
 }
 
@@ -48,6 +120,7 @@ function readInsumos() {
     const piezasUsadas=Number(row.querySelector('.insumo-piezas-usadas')?.value||0);
     return {
       nombre:row.querySelector('.insumo-nombre')?.value.trim()||'Insumo',
+      materialId:row.closest('.insumo-entry')?.querySelector('.insumo-material')?.value||'',
       costoPaquete,piezasPaquete,piezasUsadas,
       subtotal:piezasPaquete>0?(costoPaquete/piezasPaquete)*piezasUsadas:0,
     };

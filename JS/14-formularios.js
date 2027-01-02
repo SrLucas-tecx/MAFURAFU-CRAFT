@@ -1,5 +1,49 @@
 'use strict';
 
+let projectWizardStep=1;
+const projectWizardStepLabels=['Proyecto','Materiales y colores','Costos y venta','Notas y etiquetas'];
+
+function renderProjectWizardStep() {
+  const steps=[...document.querySelectorAll('#modal-proyecto [data-project-step]')];
+  if(!steps.length)return;
+  projectWizardStep=Math.min(Math.max(projectWizardStep,1),steps.length);
+  steps.forEach((step,index)=>{step.hidden=index+1!==projectWizardStep;});
+
+  const label=document.getElementById('project-step-label');
+  if(label)label.textContent=projectWizardStepLabels[projectWizardStep-1]||`Paso ${projectWizardStep}`;
+  const count=document.getElementById('project-step-count');
+  if(count)count.textContent=`Paso ${projectWizardStep} de ${steps.length}`;
+  const progress=document.getElementById('project-step-progress');
+  if(progress)progress.style.width=`${projectWizardStep/steps.length*100}%`;
+  const track=document.querySelector('#modal-proyecto .project-wizard-track');
+  if(track)track.setAttribute('aria-valuenow',String(projectWizardStep));
+
+  const previous=document.getElementById('project-prev-btn');
+  if(previous)previous.hidden=projectWizardStep===1;
+  const next=document.getElementById('project-next-btn');
+  if(next)next.hidden=projectWizardStep===steps.length;
+  const save=document.getElementById('save-proyecto-btn');
+  if(save)save.hidden=projectWizardStep!==steps.length;
+}
+
+function moveProjectWizardStep(direction) {
+  const nextStep=projectWizardStep+direction;
+  if(direction>0&&projectWizardStep===1) {
+    const nameInput=document.getElementById('p-nombre');
+    if(!nameInput?.value.trim()) {
+      showToast('⚠️ El nombre es obligatorio','error');
+      nameInput?.focus();
+      return;
+    }
+  }
+  const steps=document.querySelectorAll('#modal-proyecto [data-project-step]');
+  if(nextStep<1||nextStep>steps.length)return;
+  projectWizardStep=nextStep;
+  renderProjectWizardStep();
+  const modalBox=document.querySelector('#modal-proyecto .modal-box');
+  if(modalBox)modalBox.scrollTop=0;
+}
+
 /* ═══════════════════════════════════════════════════════════
    HELPERS DE MODALES
 ═══════════════════════════════════════════════════════════ */
@@ -50,6 +94,8 @@ function initModalContext(modalId) {
     const editIdInput=document.getElementById('p-edit-id'); if(editIdInput) editIdInput.value='';
     const titleEl=document.getElementById('proyecto-modal-title'); if(titleEl) titleEl.textContent='🧶 Nuevo proyecto';
     const saveBtn=document.getElementById('save-proyecto-btn'); if(saveBtn) saveBtn.textContent='Guardar proyecto 🧶';
+    projectWizardStep=1;
+    renderProjectWizardStep();
     renderColorSlots(1);
     updateClientsDatalist();
   }
